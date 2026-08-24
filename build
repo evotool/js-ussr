@@ -1,11 +1,16 @@
 #!/bin/bash
 
-tsc -p tsconfig.cli.json
-cp -r src/core/* dist/
+set -e
+
+tsc -p core/tsconfig.json
+tsc -p cli/tsconfig.json
+
 node tools/postbuild.js
 
-cp LICENSE README.md dist/
+cp LICENSE README.md core/dist/
+cp core/scss.d.ts core/dist/
+cp LICENSE README.md cli/dist/
 
-rm -f dist/cli/tsconfig.cli.tsbuildinfo
+rm -f core/dist/tsconfig.tsbuildinfo cli/dist/tsconfig.tsbuildinfo
 
-chmod +x dist/cli/ussr.js
+chmod +x cli/dist/ussr.js

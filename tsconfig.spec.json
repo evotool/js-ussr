@@ -1,0 +1,13 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact",
+    "lib": ["dom", "esnext"],
+    "noEmit": true,
+    "rootDir": ".",
+    "types": ["node"]
+  },
+  "include": ["cli/src/**/*.ts", "core/src/**/*.ts", "core/src/**/*.tsx"],
+  "exclude": ["node_modules/", "**/dist/"]
+}

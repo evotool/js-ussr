@@ -1,0 +1,56 @@
+{
+  "name": "@evojs/ussr-cli",
+  "version": "0.3.1",
+  "description": "Build tooling and project generator for @evojs/ussr",
+  "license": "MIT",
+  "bin": {
+    "ussr": "dist/ussr.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "autoprefixer": "^10.5.4",
+    "browserslist": "^4.28.8",
+    "clean-webpack-plugin": "^4.0.0",
+    "commander": "^15.0.0",
+    "copy-webpack-plugin": "^14.0.0",
+    "css-loader": "^7.1.4",
+    "css-minimizer-webpack-plugin": "^8.0.0",
+    "dotenv": "^17.4.2",
+    "mini-css-extract-plugin": "^2.10.2",
+    "nodemon-webpack-plugin": "^4.8.2",
+    "postcss": "^8.5.26",
+    "postcss-loader": "^8.2.1",
+    "sass": "~1.103.1",
+    "sass-loader": "~17.0.0",
+    "ts-loader": "^9.6.2",
+    "tsconfig-paths-webpack-plugin": "^4.2.0",
+    "webpack": "^5.109.2"
+  },
+  "peerDependencies": {
+    "typescript": "~6.0.3"
+  },
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "author": {
+    "name": "Shamil Sultanov",
+    "email": "shamil.amirovich@gmail.com"
+  },
+  "keywords": [
+    "preact",
+    "jsx",
+    "oop",
+    "evojs",
+    "ussr"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/evotool/js-ussr.git"
+  },
+  "bugs": {
+    "url": "https://github.com/evotool/js-ussr/issues"
+  },
+  "homepage": "https://github.com/evotool/js-ussr#readme"
+}

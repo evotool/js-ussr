@@ -1,81 +1,57 @@
 {
-  "name": "@evojs/ussr",
-  "version": "0.2.7",
-  "description": "USSR is a Server-Side Renderer",
+  "name": "@evojs/ussr-workspace",
+  "version": "0.3.1",
+  "description": "Monorepo for @evojs/ussr and @evojs/ussr-cli",
   "license": "MIT",
-  "main": "core/index.ts",
-  "bin": {
-    "ussr": "cli/ussr.js"
-  },
+  "private": true,
+  "workspaces": [
+    "core",
+    "cli"
+  ],
   "scripts": {
-    "prebuild": "rm -rf dist/",
+    "prebuild": "rm -rf core/dist/ cli/dist/",
     "build": "./build",
     "prerelease": "npm run build",
-    "release": "npm publish --access public dist/",
-    "test": "jest --coverage --detectOpenHandles",
+    "release": "npm publish --access public core/dist/ && npm publish --access public cli/dist/",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage --detectOpenHandles",
     "lint": "tsc --noemit && eslint '**/*.{ts,tsx}' --fix --max-warnings=0"
   },
-  "dependencies": {
-    "@abraham/reflection": "^0.13.0",
-    "clean-webpack-plugin": "^4.0.0",
-    "commander": "^14.0.2",
-    "copy-webpack-plugin": "^13.0.1",
-    "core-js": "^3.47.0",
-    "css-loader": "^7.1.2",
-    "css-minimizer-webpack-plugin": "^7.0.4",
-    "dotenv": "^17.2.3",
-    "eventemitter3": "^5.0.1",
-    "history": "^5.3.0",
-    "html-loader": "^5.1.0",
-    "inversify": "^7.10.8",
-    "jest": "^30.2.0",
-    "lodash": "^4.17.21",
-    "mini-css-extract-plugin": "^2.9.4",
-    "mobx": "^6.15.0",
-    "mobx-react": "^9.2.1",
-    "ms": "^2.1.3",
-    "nodemon-webpack-plugin": "^4.8.2",
-    "postcss-loader": "^8.2.0",
-    "preact": "^10.28.1",
-    "preact-render-to-string": "^6.6.5",
-    "sass": "~1.97.1",
-    "sass-loader": "~16.0.6",
-    "source-map-loader": "^5.0.0",
-    "ts-jest": "^29.4.6",
-    "ts-loader": "^9.5.4",
-    "tsconfig-paths-webpack-plugin": "^4.2.0",
-    "typescript": "~5.9.3",
-    "webpack": "^5.104.1",
-    "webpack-cli": "^6.0.1"
-  },
   "devDependencies": {
-    "@evojs/eslint-plugin": "^7.1.0",
-    "@types/lodash": "^4.17.21",
-    "@types/node": "^24.10.4",
+    "@evojs/eslint-plugin": "^8.1.0",
+    "@jest/globals": "^30.4.1",
+    "@types/node": "^24.13.3",
     "@types/nodemon": "^3.1.1",
-    "@typescript-eslint/eslint-plugin": "~7.13.1",
-    "@typescript-eslint/parser": "~7.13.1",
-    "eslint": "^8.57.1",
+    "@typescript-eslint/eslint-plugin": "~8.68.0",
+    "@typescript-eslint/parser": "~8.68.0",
+    "eslint": "^9.39.5",
     "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^5.2.0"
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jest": "^30.4.2",
+    "ts-jest": "^29.4.12",
+    "typescript": "~6.0.3"
   },
   "engines": {
-    "node": "^10.12.0 || >=12.0.0"
+    "node": ">=22.12.0"
   },
   "jest": {
     "collectCoverage": true,
     "collectCoverageFrom": [
-      "src/**/*.ts"
+      "cli/src/**/*.{ts,tsx}",
+      "core/src/**/*.{ts,tsx}"
     ],
     "moduleFileExtensions": [
       "js",
-      "ts"
+      "ts",
+      "tsx"
     ],
     "rootDir": "./",
     "testEnvironment": "node",
-    "testRegex": ".spec.ts$",
+    "testRegex": ".spec.tsx?$",
+    "transformIgnorePatterns": [
+      "node_modules/(?!(inversify|@inversifyjs)/)"
+    ],
     "transform": {
-      "^.+\\.(ts|js)$": [
+      "^.+\\.(ts|tsx|js)$": [
         "ts-jest",
         {
           "tsconfig": "tsconfig.spec.json"
@@ -87,13 +63,6 @@
     "name": "Shamil Sultanov",
     "email": "shamil.amirovich@gmail.com"
   },
-  "keywords": [
-    "preact",
-    "jsx",
-    "oop",
-    "evojs",
-    "ussr"
-  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/evotool/js-ussr.git"
