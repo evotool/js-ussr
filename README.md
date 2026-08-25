@@ -210,7 +210,8 @@ createServer((req, res) => {
 }).listen(PORT);
 ```
 
-`renderForServer` puts the resolved data into `window.ROUTE_PAYLOADS` and references
+`renderForServer` serializes the resolved data into a
+`<script type="application/json" id="__USSR_DATA__">` tag and references
 `/app.css`, `/vendor.js` and `/app.js` with a `?v=<version>` query, so the server has to serve
 `dist/public/`. The generated `src/server.tsx` contains a small static file handler for that.
 

@@ -66,7 +66,9 @@ describe('lazy routes', () => {
 
       expect(res.statusCode).toBe(200);
       expect(html).toContain('<div id="lazy-page">hello-lazy</div>');
-      expect(html).toContain('window.ROUTE_PAYLOADS=[{"value":{"greeting":"hello-lazy"}}];');
+      expect(html).toContain(
+        '<script type="application/json" id="__USSR_DATA__">[{"value":{"greeting":"hello-lazy"}}]</script>',
+      );
     });
 
     it('registers providers via AsyncContainerModule in the lazy loader', async () => {
@@ -213,9 +215,7 @@ describe('lazy routes', () => {
     });
 
     function setupBrowserStubs(): void {
-      (global as { window?: unknown }).window = {
-        ROUTE_PAYLOADS: [],
-      };
+      (global as { window?: unknown }).window = {};
 
       (global as { location?: unknown }).location = {
         pathname: '/home',

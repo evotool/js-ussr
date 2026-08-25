@@ -38,9 +38,9 @@ const renderHtml = (
     '"></script><script defer src="/app.js?v=',
     version,
     '"></script>',
-    '<script>window.ROUTE_PAYLOADS=',
+    '<script type="application/json" id="__USSR_DATA__">',
     JSON.stringify(routePayloads).replace(/</g, '\\u003c'),
-    ';</script>',
+    '</script>',
     '</body></html>',
   ].join('');
 

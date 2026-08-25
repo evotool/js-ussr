@@ -50,9 +50,10 @@ export class Router {
       return;
     }
 
-    // @ts-ignore
-    const serverPayloads = window.ROUTE_PAYLOADS || [];
-    this._setPayloadsForBrowser(serverPayloads);
+    const routePayloadsJson = global.document?.getElementById('__USSR_DATA__')?.textContent;
+    const routePayloads = routePayloadsJson ? JSON.parse(routePayloadsJson) : [];
+
+    this._setPayloadsForBrowser(routePayloads);
 
     addEventListener('popstate', () => {
       const uri = this._getLocationUri(location);

@@ -141,7 +141,7 @@ describe('renderForServer', () => {
       expect(html).toContain('<h1>Hello USSR</h1>');
       expect(html).toContain('<script defer src="/vendor.js?v=0"></script>');
       expect(html).toContain('<script defer src="/app.js?v=0"></script>');
-      expect(html).toContain('window.ROUTE_PAYLOADS=[{"value":{}}];');
+      expect(html).toContain('<script type="application/json" id="__USSR_DATA__">[{"value":{}}]</script>');
     });
 
     it('applies lang and version options', async () => {
@@ -179,7 +179,7 @@ describe('renderForServer', () => {
       const buffer = await renderForServer(harness.container, {});
       const html = buffer.toString('utf-8');
 
-      expect(html).toContain('window.ROUTE_PAYLOADS=[');
+      expect(html).toContain('<script type="application/json" id="__USSR_DATA__">[');
       expect(html).toContain('\\u003cscript>alert(1)\\u003c/script>');
       expect(html).not.toContain('<script>alert(1)</script>');
     });
@@ -200,7 +200,7 @@ describe('renderForServer', () => {
 
       expect(html).toContain('404 Not Found');
       expect(html).toContain('Route not found');
-      expect(html).toContain('window.ROUTE_PAYLOADS=[];');
+      expect(html).toContain('<script type="application/json" id="__USSR_DATA__">[]</script>');
       expect(harness.res.statusCode).toBe(404);
     });
   });
