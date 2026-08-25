@@ -338,7 +338,7 @@ export const ArticlesPage: FunctionComponent<ArticlesPageProps> = observer(
         <ul>
           {articles.map((article) => (
             <li key={article._id}>
-              <Link href={`/articles/${article.key}`} activeClassName={$.active}>
+              <Link href={`/articles/${article.key}`} activeClass={$.active}>
                 {article.title}
               </Link>
             </li>
@@ -358,7 +358,7 @@ export interface ArticlesPageProps {
 ```
 
 - `Head` collects its children (title, meta, link, script) and renders them into `<head>`.
-- `Link` navigates without a page reload, supports `queryParams` and `activeClassName`, and falls
+- `Link` navigates without a page reload, supports `queryParams` and `activeClass`, and falls
   back to a normal anchor for external or non-self targets.
 - `useRouter()` returns the observable `Router`: `state.url`, `state.params`, `state.queryParams`,
   `state.fragment`, `state.matchedRoutes`, `state.payloads`, plus `navigate(url, queryParams?)`.
