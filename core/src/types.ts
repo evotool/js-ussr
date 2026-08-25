@@ -11,6 +11,8 @@ export interface Type<T = any> {
 
 export type AnyDecorator = (target: any, propertyKey?: PropertyKey) => void;
 
+export type DisposeFn = () => void | Promise<void>;
+
 export interface ClassProvider {
   provide: Type | string | symbol;
   useClass: Type;

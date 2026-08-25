@@ -144,7 +144,8 @@ tsconfig.json
 ```
 
 The generator creates the minimal version of this layout: `public/favicon.svg`, `src/routes.ts`,
-`src/browser.tsx`, `src/server.tsx`, `src/env.d.ts`, `src/pages/home.page.tsx` with its `.scss`,
+`src/providers.ts`, `src/browser.tsx`, `src/server.tsx`, `src/env.d.ts`, `src/pages/home.page.tsx`
+with its `.scss`, `src/services/cookie.service.ts`, `src/stores/counter.store.ts`,
 `src/styles/main.scss`, plus `package.json`, `tsconfig.json`, `.env`, `.gitignore` and `README.md`.
 
 ### Grouped by feature
@@ -276,8 +277,8 @@ export const routes: Route[] = [
     path: '',
     component: ArticlesPage,
     async resolve(container: Container): Promise<ArticlesPageProps> {
-      const article$ = container.get(ArticleService);
-      const { items, count } = await article$.getPage(this.queryParams);
+      const articleService = container.get(ArticleService);
+      const { items, count } = await articleService.getPage(this.queryParams);
 
       return { articles: items, count };
     },
@@ -286,9 +287,10 @@ export const routes: Route[] = [
     path: 'articles/:key',
     component: ArticlePage,
     async resolve(container: Container): Promise<ArticlePageProps> {
-      const article$ = container.get(ArticleService);
+      const articleService = container.get(ArticleService);
+      const article = await articleService.getOne(this.params.key);
 
-      return { article: await article$.getOne(this.params.key) };
+      return { article };
     },
   },
   {
@@ -343,37 +345,40 @@ A page is a plain preact component typed with the props its resolver returns:
 
 ```tsx
 import { Head, Link, useRouter } from '@evojs/ussr';
+import { observer } from 'mobx-react';
 import { type FunctionComponent } from 'preact';
 
-import * as styles from './articles.page.scss';
+import * as $ from './articles.page.scss';
 import { type ArticleType } from '../services/article.service';
 
-export const ArticlesPage: FunctionComponent<ArticlesPageProps> = (props) => {
-  const { articles, count } = props;
+export const ArticlesPage: FunctionComponent<ArticlesPageProps> = observer(
+  (props: ArticlesPageProps) => {
+    const { articles, count } = props;
 
-  const router$ = useRouter();
+    const router$ = useRouter();
 
-  return (
-    <main class={styles.articles}>
-      <Head>
-        <title>Articles</title>
-        <meta name="description" content="All articles" />
-      </Head>
-      <h1>{count} articles</h1>
-      <ul>
-        {articles.map((article) => (
-          <li key={article._id}>
-            <Link href={`/articles/${article.key}`} activeClassName={styles.active}>
-              {article.title}
-            </Link>
-          </li>
-        ))}
-      </ul>
-      <button onClick={() => router$.navigate('/articles', { page: '2' })}>Next page</button>
-      <p>Current url: {router$.state.url}</p>
-    </main>
-  );
-};
+    return (
+      <main class={$.articles}>
+        <Head>
+          <title>Articles</title>
+          <meta name="description" content="All articles" />
+        </Head>
+        <h1>{count} articles</h1>
+        <ul>
+          {articles.map((article) => (
+            <li key={article._id}>
+              <Link href={`/articles/${article.key}`} activeClassName={$.active}>
+                {article.title}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <button onClick={() => router$.navigate('/articles', { page: '2' })}>Next page</button>
+        <p>Current url: {router$.state.url}</p>
+      </main>
+    );
+  },
+);
 
 export interface ArticlesPageProps {
   articles: ArticleType[];
@@ -387,6 +392,9 @@ export interface ArticlesPageProps {
 - `useRouter()` returns the observable `Router`: `state.url`, `state.params`, `state.queryParams`,
   `state.fragment`, `state.matchedRoutes`, `state.payloads`, plus `navigate(url, queryParams?)`.
   On the server `navigate` throws a `RedirectException` which is turned into a 302 response.
+- State is tracked by mobx, so a component re-renders on navigation only when it is wrapped in
+  `observer` from `mobx-react`. `Link` and `RouterOutlet` are already observers, application
+  components have to opt in themselves.
 
 ## Dependency injection
 
@@ -427,13 +435,28 @@ export const PROVIDERS = [
 Inside components use the `useInjection` hook:
 
 ```tsx
-const article$ = useInjection(ArticleService);
+const articleService = useInjection(ArticleService);
 const apiUrl = useInjection<string>('API_URL');
 ```
 
 `REQUEST` and `RESPONSE` tokens are bound automatically and are `undefined` in the browser.
-`HeadManager`, `Router` and the `Container` itself are always available. Provider scopes:
-`InjectableScope.DEFAULT` (singleton per container), `TRANSIENT`, `REQUEST`.
+`Disposer`, `HeadManager`, `Router` and the `Container` itself are always available.
+Provider scopes: `InjectableScope.DEFAULT` (singleton per container), `TRANSIENT`, `REQUEST`.
+
+`Disposer` collects cleanups of the current container: `add(disposer)` takes a
+`DisposeFn` (`() => void | Promise<void>`). On the server `renderForServer` awaits every
+collected disposer once the render is done, which is the counterpart of an effect cleanup —
+nothing is unmounted during `renderToString`, so mobx reactions, subscriptions and timers
+created by request-scoped classes have to be collected there.
+
+```ts
+@Injectable({ scope: InjectableScope.REQUEST })
+export class ArticleStore {
+  constructor(disposer: Disposer) {
+    disposer.add(autorun(() => { /* ... */ }));
+  }
+}
+```
 
 ## Errors and redirects
 

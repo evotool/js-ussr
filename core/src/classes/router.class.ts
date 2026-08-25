@@ -24,7 +24,6 @@ export class Router {
   readonly isBrowser: boolean;
 
   readonly state!: RouterState;
-  protected _stateVersion = 0;
 
   private readonly _stateStorage = new RouterStateStorage();
 
@@ -41,8 +40,6 @@ export class Router {
 
     makeObservable(this, {
       state: observable,
-      // @ts-ignore
-      _stateVersion: observable,
       // @ts-ignore
       _setState: action,
     });
@@ -127,7 +124,6 @@ export class Router {
   private _setState(state: RouterState): void {
     // @ts-ignore
     this.state = state;
-    this._stateVersion++;
   }
 
   private _dispatchEvent(type: RouterEventTypes, state: RouterState): void {

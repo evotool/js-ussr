@@ -25,6 +25,24 @@ export const WEBPACK_STATS = {
   preset: 'errors-warnings',
 };
 
+const SINGLETON_MODULES = ['mobx', 'mobx-react', 'mobx-react-lite'];
+
+const makeSingletonAlias = (pwd: string): { [name: string]: string } => {
+  const alias: { [name: string]: string } = {};
+
+  for (const name of SINGLETON_MODULES) {
+    try {
+      alias[`${name}$`] = require.resolve(name, {
+        paths: [pwd],
+      });
+    } catch {
+      continue;
+    }
+  }
+
+  return alias;
+};
+
 export const makeConfig = (mode: string, pwd: string): Configuration[] => {
   const isProd = mode === 'production';
   const cwd = (path?: string): string => path ? join(pwd, path) : pwd;
@@ -62,6 +80,7 @@ export const makeConfig = (mode: string, pwd: string): Configuration[] => {
       alias: {
         'react': 'preact/compat',
         'react-dom': 'preact/compat',
+        ...makeSingletonAlias(pwd),
       },
     },
   };

@@ -3,6 +3,7 @@ import { type IncomingMessage, type ServerResponse } from 'node:http';
 
 import { bindProviders } from './bind-providers.function';
 import { Reflector } from './reflector.namespace';
+import { Disposer } from '../classes/disposer.class';
 import { HeadManager } from '../classes/head-manager.class';
 import { Router } from '../classes/router.class';
 import { INJECTABLE_MKEY, REQUEST, RESPONSE, ROUTES } from '../constants';
@@ -17,6 +18,7 @@ export function createContainer(
   const globalProviders: (Provider | Type)[] = [];
 
   globalProviders.push(
+    Disposer,
     HeadManager,
     Router,
     { provide: Container, useValue: container },
@@ -24,14 +26,6 @@ export function createContainer(
     { provide: REQUEST, useValue: serverOptions?.req },
     { provide: RESPONSE, useValue: serverOptions?.res },
   );
-
-  if (!global.window) {
-    globalProviders.push({
-      provide: 'destroy_collection',
-      useFactory: () => [],
-      inject: [],
-    });
-  }
 
   const allProviders: Provider[] = providers.concat(globalProviders).map((provider) =>
     typeof provider === 'function'

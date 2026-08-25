@@ -4,17 +4,16 @@ import { Container } from 'inversify';
 import { type IncomingMessage, type ServerResponse } from 'node:http';
 import { type ComponentType, type FunctionComponent } from 'preact';
 
+import { Disposer } from '../classes/disposer.class';
 import { HeadManager } from '../classes/head-manager.class';
 import { RedirectException } from '../classes/redirect-exception.class';
 import { Router } from '../classes/router.class';
 import { Head } from '../components/head.component';
 import { REQUEST, RESPONSE, ROUTES } from '../constants';
-import { type Provider, type Route } from '../types';
+import { type DisposeFn, type Provider, type Route } from '../types';
 import { bindProviders } from './bind-providers.function';
 import { createContainer } from './create-container.function';
 import { renderForServer } from './render-for-server.function';
-
-type DestroyFn = () => void | Promise<void>;
 
 const HomePage: FunctionComponent = () => (
   <div>
@@ -31,11 +30,9 @@ const BoomComponent: FunctionComponent = () => {
   throw new Error('render boom');
 };
 
-const CustomErrorPage: ComponentType<{ error: Error }> = ({ error }) => (
-  <div id="custom-error-page">
-    {error.message}
-  </div>
-);
+const CustomErrorPage: ComponentType<{
+  error: Error;
+}> = ({ error }) => <div id="custom-error-page">{error.message}</div>;
 
 type SetHeaderFn = (name: string, value: number | string | readonly string[]) => void;
 
@@ -47,32 +44,53 @@ interface Harness {
 }
 
 function createReq(url: string): IncomingMessage {
-  return { url } as IncomingMessage;
+  return {
+    url,
+  } as IncomingMessage;
 }
 
-function createRes(): { res: ServerResponse; setHeader: jest.Mock<SetHeaderFn> } {
+function createRes(): {
+  res: ServerResponse;
+  setHeader: jest.Mock<SetHeaderFn>;
+} {
   const setHeader = jest.fn<SetHeaderFn>();
-  const res = { statusCode: 200, setHeader } as unknown as ServerResponse;
 
-  return { res, setHeader };
+  const res = {
+    statusCode: 200,
+    setHeader,
+  } as unknown as ServerResponse;
+
+  return {
+    res,
+    setHeader,
+  };
 }
 
 function createHarness(routes: Route[], url: string = '/'): Harness {
   const req = createReq(url);
   const { res, setHeader } = createRes();
-  const container = createContainer(routes, [], { req, res });
 
-  return { container, req, res, setHeader };
+  const container = createContainer(routes, [], {
+    req,
+    res,
+  });
+
+  return {
+    container,
+    req,
+    res,
+    setHeader,
+  };
 }
 
 interface ManualHarnessOptions {
   url?: string;
   withResponse?: boolean;
-  destroy?: DestroyFn[];
+  disposeFns?: DisposeFn[];
 }
 
 function createManualHarness(routes: Route[], options: ManualHarnessOptions = {}): Harness {
-  const { url = '/', withResponse = true, destroy = [] } = options;
+  const { url = '/', withResponse = true, disposeFns = [] } = options;
   const req = createReq(url);
   const { res, setHeader } = createRes();
   const container = new Container();
@@ -84,18 +102,34 @@ function createManualHarness(routes: Route[], options: ManualHarnessOptions = {}
     { provide: RESPONSE, useValue: withResponse ? res : undefined },
     { provide: HeadManager, useClass: HeadManager },
     { provide: Router, useClass: Router },
-    { provide: 'destroy_collection', useValue: destroy },
+    { provide: Disposer, useClass: Disposer },
   ];
 
   bindProviders(container, providers);
 
-  return { container, req, res, setHeader };
+  const disposer = container.get(Disposer);
+
+  for (const disposeFn of disposeFns) {
+    disposer.add(disposeFn);
+  }
+
+  return {
+    container,
+    req,
+    res,
+    setHeader,
+  };
 }
 
 describe('renderForServer', () => {
   describe('render', () => {
     it('renders html with head, root content and scripts', async () => {
-      const harness = createHarness([{ path: '/', component: HomePage }]);
+      const harness = createHarness([
+        {
+          path: '/',
+          component: HomePage,
+        },
+      ]);
 
       const buffer = await renderForServer(harness.container, {});
       const html = buffer.toString('utf-8');
@@ -111,9 +145,18 @@ describe('renderForServer', () => {
     });
 
     it('applies lang and version options', async () => {
-      const harness = createHarness([{ path: '/', component: HomePage }]);
+      const harness = createHarness([
+        {
+          path: '/',
+          component: HomePage,
+        },
+      ]);
 
-      const buffer = await renderForServer(harness.container, { lang: 'ru', version: '42' });
+      const buffer = await renderForServer(harness.container, {
+        lang: 'ru',
+        version: '42',
+      });
+
       const html = buffer.toString('utf-8');
 
       expect(html.startsWith('<!DOCTYPE html><html lang="ru">')).toBe(true);
@@ -127,7 +170,9 @@ describe('renderForServer', () => {
         {
           path: '/',
           component: PayloadPage,
-          resolve: () => ({ html: '<script>alert(1)</script>' }),
+          resolve: () => ({
+            html: '<script>alert(1)</script>',
+          }),
         },
       ]);
 
@@ -140,7 +185,15 @@ describe('renderForServer', () => {
     });
 
     it('renders not found page for unknown url', async () => {
-      const harness = createHarness([{ path: '/', component: HomePage }], '/missing');
+      const harness = createHarness(
+        [
+          {
+            path: '/',
+            component: HomePage,
+          },
+        ],
+        '/missing',
+      );
 
       const buffer = await renderForServer(harness.container, {});
       const html = buffer.toString('utf-8');
@@ -183,7 +236,10 @@ describe('renderForServer', () => {
         },
       ]);
 
-      const buffer = await renderForServer(harness.container, { errorPage: CustomErrorPage });
+      const buffer = await renderForServer(harness.container, {
+        errorPage: CustomErrorPage,
+      });
+
       const html = buffer.toString('utf-8');
 
       expect(html).toContain('id="custom-error-page"');
@@ -193,7 +249,12 @@ describe('renderForServer', () => {
     });
 
     it('renders error page when component throws during render', async () => {
-      const harness = createHarness([{ path: '/', component: BoomComponent }]);
+      const harness = createHarness([
+        {
+          path: '/',
+          component: BoomComponent,
+        },
+      ]);
 
       const buffer = await renderForServer(harness.container, {});
       const html = buffer.toString('utf-8');
@@ -206,7 +267,15 @@ describe('renderForServer', () => {
 
   describe('redirects', () => {
     it('returns empty buffer with redirect headers', async () => {
-      const harness = createHarness([{ path: '/old', redirectTo: '/new' }], '/old');
+      const harness = createHarness(
+        [
+          {
+            path: '/old',
+            redirectTo: '/new',
+          },
+        ],
+        '/old',
+      );
 
       const buffer = await renderForServer(harness.container, {});
 
@@ -216,7 +285,15 @@ describe('renderForServer', () => {
     });
 
     it('resolves relative redirectTo against request url', async () => {
-      const harness = createHarness([{ path: '/old', redirectTo: 'new' }], '/old');
+      const harness = createHarness(
+        [
+          {
+            path: '/old',
+            redirectTo: 'new',
+          },
+        ],
+        '/old',
+      );
 
       const buffer = await renderForServer(harness.container, {});
 
@@ -243,10 +320,18 @@ describe('renderForServer', () => {
     });
 
     it('throws RedirectException when response is not provided', async () => {
-      const harness = createManualHarness([{ path: '/old', redirectTo: '/new' }], {
-        url: '/old',
-        withResponse: false,
-      });
+      const harness = createManualHarness(
+        [
+          {
+            path: '/old',
+            redirectTo: '/new',
+          },
+        ],
+        {
+          url: '/old',
+          withResponse: false,
+        },
+      );
 
       let error: unknown = null;
 
@@ -257,17 +342,30 @@ describe('renderForServer', () => {
       }
 
       expect(error).toBeInstanceOf(RedirectException);
-      expect(error).toMatchObject({ url: '/new', statusCode: 302 });
+
+      expect(error).toMatchObject({
+        url: '/new',
+        statusCode: 302,
+      });
     });
   });
 
-  describe('destroy_collection', () => {
-    it('invokes destroy functions after render', async () => {
+  describe('disposers', () => {
+    it('invokes disposers after render', async () => {
       const spySync = jest.fn(() => undefined);
       const spyAsync = jest.fn(() => Promise.resolve(undefined));
-      const harness = createManualHarness([{ path: '/', component: HomePage }], {
-        destroy: [spySync, spyAsync],
-      });
+
+      const harness = createManualHarness(
+        [
+          {
+            path: '/',
+            component: HomePage,
+          },
+        ],
+        {
+          disposeFns: [spySync, spyAsync],
+        },
+      );
 
       await renderForServer(harness.container, {});
 
@@ -275,13 +373,40 @@ describe('renderForServer', () => {
       expect(spyAsync).toHaveBeenCalledTimes(1);
     });
 
-    it('invokes destroy functions on redirect', async () => {
+    it('invokes disposers on redirect', async () => {
       const spy = jest.fn(() => undefined);
-      const harness = createManualHarness([{ path: '/old', redirectTo: '/new' }], {
-        url: '/old',
-        destroy: [spy],
-      });
 
+      const harness = createManualHarness(
+        [
+          {
+            path: '/old',
+            redirectTo: '/new',
+          },
+        ],
+        {
+          url: '/old',
+          disposeFns: [spy],
+        },
+      );
+
+      await renderForServer(harness.container, {});
+
+      expect(spy).toHaveBeenCalledTimes(1);
+    });
+
+    it('invokes disposers added through the container and forgets them', async () => {
+      const spy = jest.fn(() => undefined);
+
+      const harness = createHarness([
+        {
+          path: '/',
+          component: HomePage,
+        },
+      ]);
+
+      harness.container.get(Disposer).add(spy);
+
+      await renderForServer(harness.container, {});
       await renderForServer(harness.container, {});
 
       expect(spy).toHaveBeenCalledTimes(1);

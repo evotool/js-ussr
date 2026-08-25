@@ -7,7 +7,7 @@ import {
   PROJECT_NAME_PLACEHOLDER,
   USSR_CLI_VERSION_PLACEHOLDER,
   USSR_VERSION_PLACEHOLDER,
-} from './templates/project.templates';
+} from './project.templates';
 
 const FALLBACK_PACKAGE_NAME = 'ussr-app';
 const FALLBACK_USSR_VERSION = 'latest';

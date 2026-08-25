@@ -1,9 +1,11 @@
 import { type Container } from 'inversify';
+import { enableStaticRendering } from 'mobx-react';
 import { type ServerResponse } from 'node:http';
 import { type ComponentType } from 'preact';
 import { renderToString } from 'preact-render-to-string';
 
 import { UrlUtils } from './url-utils.namespace';
+import { Disposer } from '../classes/disposer.class';
 import { HeadManager } from '../classes/head-manager.class';
 import { RedirectException } from '../classes/redirect-exception.class';
 import { type RoutePayload } from '../classes/route-payload.class';
@@ -12,6 +14,8 @@ import { ErrorPage } from '../components/error-page.component';
 import { RouterOutlet } from '../components/router-outlet.component';
 import { RESPONSE } from '../constants';
 import { ContainerContext } from '../contexts/container.context';
+
+enableStaticRendering(true);
 
 const renderHtml = (
   head: string,
@@ -50,7 +54,7 @@ export async function renderForServer(
   let body = '';
   let redirectEx: RedirectException | undefined;
 
-  const destroyCollection = container.get<(() => void | Promise<void>)[]>('destroy_collection');
+  const disposer = container.get(Disposer);
 
   try {
     const redirectRoute = router.state.matchedRoutes.find((route) => route.redirectTo);
@@ -80,9 +84,8 @@ export async function renderForServer(
     }
   }
 
-  await Promise.all(
-    destroyCollection.map((destroyFn) => Promise.resolve(destroyFn()).catch(console.error)),
-  );
+  // @ts-ignore
+  await disposer._dispose();
 
   if (redirectEx) {
     const res = container.get<ServerResponse | undefined>(RESPONSE);

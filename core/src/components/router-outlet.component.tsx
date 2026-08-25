@@ -1,3 +1,4 @@
+import { observer } from 'mobx-react';
 import { type ComponentType, type FunctionComponent } from 'preact';
 import { useContext, useEffect } from 'preact/hooks';
 
@@ -7,7 +8,7 @@ import { RouterOutletContext } from '../contexts/router-outlet.context';
 import { UrlUtils } from '../functions/url-utils.namespace';
 import { useRouter } from '../hooks/use-router.hook';
 
-export const RouterOutlet: FunctionComponent<RouterOutletProps> = (props) => {
+export const RouterOutlet: FunctionComponent<RouterOutletProps> = observer((props) => {
   const { errorPage } = props;
 
   const router$ = useRouter();
@@ -87,7 +88,7 @@ export const RouterOutlet: FunctionComponent<RouterOutletProps> = (props) => {
       <RouteComponent {...routePayload.value} />
     </RouterOutletContext.Provider>
   );
-};
+});
 
 export interface RouterOutletProps {
   errorPage?: ComponentType<{ error: Error }>;

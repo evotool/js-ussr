@@ -1,5 +1,6 @@
 import 'reflect-metadata';
 
+export * from './classes/disposer.class';
 export * from './classes/event-emitter.class';
 export * from './classes/head-manager.class';
 export * from './classes/http-exception.class';

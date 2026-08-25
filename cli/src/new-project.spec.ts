@@ -8,7 +8,7 @@ import {
   PROJECT_FILES,
   PROJECT_NAME_PLACEHOLDER,
   USSR_VERSION_PLACEHOLDER,
-} from './templates/project.templates';
+} from './project.templates';
 
 describe('newProject', () => {
   let root: string;

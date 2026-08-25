@@ -1,3 +1,4 @@
+import { observer } from 'mobx-react';
 import { type AnchorHTMLAttributes, type FunctionComponent, type TargetedMouseEvent } from 'preact';
 import { useCallback } from 'preact/hooks';
 
@@ -5,7 +6,7 @@ import { UrlUtils } from '../functions/url-utils.namespace';
 import { useRouter } from '../hooks/use-router.hook';
 import { type QueryParams } from '../types';
 
-export const Link: FunctionComponent<LinkProps> = (allProps) => {
+export const Link: FunctionComponent<LinkProps> = observer((allProps: LinkProps) => {
   let { children, href, queryParams, target, onClick, activeClassName, ...props } = allProps;
 
   if (queryParams && Object.keys(queryParams).length) {
@@ -14,9 +15,9 @@ export const Link: FunctionComponent<LinkProps> = (allProps) => {
     href += `${href.includes('?') ? '&' : '?'}${query}`;
   }
 
-  const router = useRouter();
+  const router$ = useRouter();
 
-  if (router.state.url === href && activeClassName) {
+  if (router$.state.url === href && activeClassName) {
     props.className = activeClassName;
   }
 
@@ -37,7 +38,7 @@ export const Link: FunctionComponent<LinkProps> = (allProps) => {
           return;
         }
 
-        await router.navigate(href);
+        await router$.navigate(href);
       })().catch(console.error);
 
       event.stopImmediatePropagation?.();
@@ -46,7 +47,7 @@ export const Link: FunctionComponent<LinkProps> = (allProps) => {
 
       return false;
     },
-    [href, target, onClick, router],
+    [href, target, onClick, router$],
   );
 
   return (
@@ -54,7 +55,7 @@ export const Link: FunctionComponent<LinkProps> = (allProps) => {
       {children}
     </a>
   );
-};
+});
 
 export interface LinkProps extends Omit<AnchorHTMLAttributes, 'onClick'> {
   href: string;

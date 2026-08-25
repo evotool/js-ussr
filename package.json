@@ -44,6 +44,10 @@
       "ts",
       "tsx"
     ],
+    "moduleNameMapper": {
+      "^react$": "preact/compat",
+      "^react-dom$": "preact/compat"
+    },
     "rootDir": "./",
     "testEnvironment": "node",
     "testRegex": ".spec.tsx?$",

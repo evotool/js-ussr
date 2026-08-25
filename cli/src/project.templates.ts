@@ -15,6 +15,8 @@ export const PACKAGE_JSON_TEMPLATE = `{
   "dependencies": {
     "@evojs/ussr": "__USSR_VERSION__",
     "inversify": "^8.2.3",
+    "mobx": "^7.0.3",
+    "mobx-react": "^10.0.2",
     "preact": "^10.29.8"
   },
   "devDependencies": {
@@ -33,12 +35,10 @@ export const PACKAGE_JSON_TEMPLATE = `{
 
 export const TSCONFIG_TEMPLATE = `{
   "compilerOptions": {
-    "baseUrl": ".",
     "emitDecoratorMetadata": true,
     "esModuleInterop": true,
     "experimentalDecorators": true,
     "forceConsistentCasingInFileNames": true,
-    "ignoreDeprecations": "6.0",
     "isolatedModules": true,
     "jsx": "react-jsx",
     "jsxImportSource": "preact",
@@ -46,7 +46,9 @@ export const TSCONFIG_TEMPLATE = `{
     "module": "esnext",
     "moduleResolution": "bundler",
     "paths": {
-      "~/*": ["src/*"]
+      "shared/*": ["./src/shared/*"],
+      "react": ["../node_modules/preact/compat/"],
+      "react-dom": ["../node_modules/preact/compat/"]
     },
     "skipLibCheck": true,
     "sourceMap": true,
@@ -104,27 +106,59 @@ public/                   static assets, copied to dist/public/ as is
 src/browser.tsx           browser entry, hydrates the markup rendered on the server
 src/env.d.ts              typings for import.meta.env, references the scss declarations
 src/pages/                page components with their styles
+src/providers.ts          DI providers passed to createContainer
 src/routes.ts             route tree
 src/server.tsx            server entry, renders html and serves dist/public/
+src/services/             access to external sources, mappers for the stores
+src/stores/               observable state (mobx)
 src/styles/main.scss      global styles
 \`\`\`
 
-Add \`src/components/\`, \`src/services/\` and \`src/stores/\` next to \`src/pages/\` as the
-application grows, or switch to feature directories (\`src/features/<feature>/\`) when the
-flat layout stops being readable.
+Add \`src/components/\` next to \`src/pages/\` as the application grows, or switch to feature
+directories (\`src/features/<feature>/\`) when the flat layout stops being readable.
 
 The build emits \`dist/main.js\` (server) and \`dist/public/\` (client assets:
 \`app.js\`, \`vendor.js\`, \`app.css\` plus everything from \`public/\`). The server entry
 serves \`dist/public/\` itself, so no extra static file server is required.
+
+## State
+
+Services and stores are plain classes decorated with \`@Injectable()\` and registered in
+\`src/providers.ts\`. Constructor parameters are injected by type.
+
+- \`CookieService\` (\`src/services/cookie.service.ts\`) talks to an external source — cookies,
+  which are read from the \`REQUEST\` headers and written with \`Set-Cookie\` on the server, and
+  read from \`document.cookie\` in the browser.
+- \`CounterStore\` (\`src/stores/counter.store.ts\`) holds the state: a \`counter\` observable
+  read from \`CookieService\` on creation, plus \`increment()\` and \`reset()\` actions. Because
+  the value travels in a cookie, the server renders the same number the browser shows.
+
+Components read a store with \`useInjection\` and re-render on changes when they are wrapped
+in \`observer\` from \`mobx-react\` — see \`src/pages/home.page.tsx\`:
+
+\`\`\`tsx
+export const HomePage: FunctionComponent = observer(() => {
+  const counter$ = useInjection(CounterStore);
+
+  return <button onClick={() => counter$.increment()}>{counter$.counter}</button>;
+});
+\`\`\`
+
+The container is created per request on the server and once in the browser, so a store is a
+singleton per page render. Use \`@Injectable({ scope: InjectableScope.REQUEST })\` for state
+that must not be shared between requests.
+
+\`useRouter()\` returns the same kind of observable, so a page that reads \`router$.state\`
+also has to be an \`observer\` to re-render on navigation.
 
 ## Styles
 
 Every \`.scss\` file is compiled as a CSS module, so import the generated class names:
 
 \`\`\`tsx
-import * as styles from './home.page.scss';
+import * as $ from './home.page.scss';
 
-<main class={styles.main} />;
+<main class={$.main} />;
 \`\`\`
 
 The module declarations for \`.css\`, \`.scss\` and \`.sass\` come from the framework and are
@@ -173,6 +207,7 @@ import { createReadStream, statSync } from 'node:fs';
 import { type IncomingMessage, type ServerResponse, createServer } from 'node:http';
 import { join, resolve, sep } from 'node:path';
 
+import { PROVIDERS } from './providers';
 import { routes } from './routes';
 
 const HOST = process.env.HOST || '127.0.0.1';
@@ -239,7 +274,7 @@ async function handle(req: IncomingMessage, res: ServerResponse): Promise<void> 
     return;
   }
 
-  const container = createContainer(routes, [], { req, res });
+  const container = createContainer(routes, PROVIDERS, { req, res });
   const html = await renderForServer(container, { lang: 'en', version: VERSION });
 
   if (!html.length) {
@@ -266,10 +301,11 @@ createServer((req, res) => {
 export const BROWSER_TEMPLATE = `import { createContainer } from '@evojs/ussr';
 import { renderForBrowser } from '@evojs/ussr/browser';
 
+import { PROVIDERS } from './providers';
 import { routes } from './routes';
 import './styles/main.scss';
 
-const container = createContainer(routes);
+const container = createContainer(routes, PROVIDERS);
 
 void renderForBrowser(container).catch(console.error);
 `;
@@ -282,9 +318,17 @@ export const routes: Route[] = [
   {
     path: '/',
     component: HomePage,
-    resolve: () => ({ greeting: 'Hello USSR' }),
+    resolve: () => ({ greeting: 'Hello comrade!' }),
   },
 ];
+`;
+
+export const PROVIDERS_TEMPLATE = `import { type Provider, type Type } from '@evojs/ussr';
+
+import { CookieService } from './services/cookie.service';
+import { CounterStore } from './stores/counter.store';
+
+export const PROVIDERS: (Provider | Type)[] = [CookieService, CounterStore];
 `;
 
 export const ENV_DECLARATION_TEMPLATE = `/// <reference types="@evojs/ussr/scss" />
@@ -311,26 +355,36 @@ body {
 }
 `;
 
-export const HOME_PAGE_TEMPLATE = `import { Head } from '@evojs/ussr';
+export const HOME_PAGE_TEMPLATE = `import { Head, useInjection } from '@evojs/ussr';
+import { observer } from 'mobx-react';
 import { type FunctionComponent } from 'preact';
 
-import * as styles from './home.page.scss';
+import * as $ from './home.page.scss';
+import { CounterStore } from '../stores/counter.store';
 
-export const HomePage: FunctionComponent<HomePageProps> = (props) => {
+export const HomePage: FunctionComponent<HomePageProps> = observer((props) => {
   const { greeting } = props;
+  const counter$ = useInjection(CounterStore);
+  const appName = import.meta.env.EVO_APP_NAME;
 
   return (
-    <main class={styles.main}>
+    <main class={$.main}>
       <Head>
         <title>__PROJECT_NAME__</title>
         <link rel="icon" href="/favicon.svg" />
       </Head>
-      <h1 class={styles.title}>{greeting}</h1>
-      <p>Edit src/pages/home.page.tsx and refresh the page.</p>
-      <p class={styles.hint}>App name from .env: {import.meta.env.EVO_APP_NAME}</p>
+      <h1 class={$.title}>{greeting}</h1>
+      <p>Welcome to the USSR (Universal Server-Side Renderer).</p>
+      <p class={$.hint}>Your project <strong>{appName}</strong> is successfully powered by the USSR.</p>
+      <section class={$.counter}>
+        <p class={$.count}>Counter: {counter$.counter}</p>
+        <button type="button" onClick={() => counter$.increment()}>Increment</button>
+        <button type="button" onClick={() => counter$.reset()}>Reset</button>
+      </section>
+      <p class={$.hint}>The counter is kept in a cookie, so the server renders it too.</p>
     </main>
   );
-};
+});
 
 export interface HomePageProps {
   greeting: string;
@@ -352,6 +406,134 @@ export const HOME_PAGE_SCSS_TEMPLATE = `.main {
   color: #666;
   font-size: 0.875rem;
 }
+
+.counter {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+}
+
+.count {
+  margin: 0;
+}
+`;
+
+export const COOKIE_SERVICE_TEMPLATE = `import { Inject, Injectable, Optional, REQUEST, RESPONSE } from '@evojs/ussr';
+import { type IncomingMessage, type ServerResponse } from 'node:http';
+
+@Injectable()
+export class CookieService {
+  private readonly DEFAULT_MAX_AGE = 31536000;
+  private readonly _cookies: Map<string, string>;
+
+  constructor(
+    @Inject(REQUEST) @Optional() private readonly _req?: IncomingMessage,
+    @Inject(RESPONSE) @Optional() private readonly _res?: ServerResponse,
+  ) {
+    this._cookies = this._load(
+      global.window ? document.cookie : this._req?.headers.cookie || '',
+    );
+  }
+
+  get(name: string): string | undefined {
+    return this._cookies.get(name);
+  }
+
+  set(name: string, value: string, options: CookieOptions = {}): void {
+    const { path = '/', maxAge = this.DEFAULT_MAX_AGE, sameSite = 'lax' } = options;
+
+    this._cookies.set(name, value);
+
+    this._write(
+      \`\${name}=\${encodeURIComponent(value)}; path=\${path}; max-age=\${maxAge}; samesite=\${sameSite}\`,
+    );
+  }
+
+  unset(name: string, options: CookieOptions = {}): void {
+    const { path = '/' } = options;
+
+    this._cookies.delete(name);
+
+    this._write(\`\${name}=; path=\${path}; max-age=0\`);
+  }
+
+  private _write(cookie: string): void {
+    if (global.window) {
+      document.cookie = cookie;
+
+      return;
+    }
+
+    this._res?.appendHeader('set-cookie', cookie);
+  }
+
+  private _load(cookiesString: string): Map<string, string> {
+    const cookies = new Map<string, string>();
+
+    for (const part of cookiesString.split(';')) {
+      const separatorIndex = part.indexOf('=');
+
+      if (separatorIndex < 0) {
+        continue;
+      }
+
+      const name = part.slice(0, separatorIndex).trim();
+
+      if (!name) {
+        continue;
+      }
+
+      let value = part.slice(separatorIndex + 1).trim();
+
+      try {
+        value = decodeURIComponent(value);
+      } catch {}
+
+      cookies.set(name, value);
+    }
+
+    return cookies;
+  }
+}
+
+export interface CookieOptions {
+  path?: string;
+  maxAge?: number;
+  sameSite?: 'lax' | 'none' | 'strict';
+}
+`;
+
+export const COUNTER_STORE_TEMPLATE = `import { Injectable } from '@evojs/ussr';
+import { action, makeObservable, observable } from 'mobx';
+
+import { CookieService } from '../services/cookie.service';
+
+const COUNTER_COOKIE = 'counter';
+
+@Injectable()
+export class CounterStore {
+  counter: number;
+
+  constructor(private readonly cookieService: CookieService) {
+    this.counter = Number(cookieService.get(COUNTER_COOKIE)) || 0;
+
+    makeObservable(this, {
+      counter: observable,
+      increment: action,
+      reset: action,
+    });
+  }
+
+  increment(): void {
+    this.counter++;
+    this.cookieService.set(COUNTER_COOKIE, String(this.counter));
+  }
+
+  reset(): void {
+    this.counter = 0;
+    this.cookieService.unset(COUNTER_COOKIE);
+  }
+}
 `;
 
 export const PROJECT_FILES: ProjectFile[] = [
@@ -364,10 +546,13 @@ export const PROJECT_FILES: ProjectFile[] = [
   { path: 'src/server.tsx', content: SERVER_TEMPLATE },
   { path: 'src/browser.tsx', content: BROWSER_TEMPLATE },
   { path: 'src/routes.ts', content: ROUTES_TEMPLATE },
+  { path: 'src/providers.ts', content: PROVIDERS_TEMPLATE },
   { path: 'src/env.d.ts', content: ENV_DECLARATION_TEMPLATE },
   { path: 'src/styles/main.scss', content: MAIN_SCSS_TEMPLATE },
   { path: 'src/pages/home.page.tsx', content: HOME_PAGE_TEMPLATE },
   { path: 'src/pages/home.page.scss', content: HOME_PAGE_SCSS_TEMPLATE },
+  { path: 'src/services/cookie.service.ts', content: COOKIE_SERVICE_TEMPLATE },
+  { path: 'src/stores/counter.store.ts', content: COUNTER_STORE_TEMPLATE },
 ];
 
 export interface ProjectFile {
