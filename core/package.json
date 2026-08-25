@@ -1,6 +1,6 @@
 {
   "name": "@evojs/ussr",
-  "version": "0.3.1",
+  "version": "0.4.1",
   "description": "Universal Server-Side Renderer",
   "license": "MIT",
   "main": "dist/index.js",

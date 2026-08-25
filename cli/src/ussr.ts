@@ -1,9 +1,15 @@
 #!/usr/bin/env node
 
 import { program } from 'commander';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 
 import { newProject } from './new-project.function';
 import { runWebpack } from './run-webpack.function';
+
+const packageJson = JSON.parse(readFileSync(join(__dirname, 'package.json'), 'utf8')) as {
+  version: string;
+};
 
 program
   .option('--watch', 'Watch mode', false)
@@ -20,7 +26,7 @@ program
     console.error(err);
     process.exit(1);
   })
-  .version('0.1.1');
+  .version(packageJson.version);
 
 program
   .command('new <name>')
