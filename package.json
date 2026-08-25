@@ -1,6 +1,6 @@
 {
   "name": "@evojs/ussr-workspace",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Monorepo for @evojs/ussr and @evojs/ussr-cli",
   "license": "MIT",
   "private": true,

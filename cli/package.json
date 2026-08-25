@@ -1,6 +1,6 @@
 {
   "name": "@evojs/ussr-cli",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Build tooling and project generator for @evojs/ussr",
   "license": "MIT",
   "bin": {

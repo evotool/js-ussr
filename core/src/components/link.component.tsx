@@ -7,7 +7,15 @@ import { useRouter } from '../hooks/use-router.hook';
 import { type QueryParams } from '../types';
 
 export const Link: FunctionComponent<LinkProps> = observer((allProps: LinkProps) => {
-  let { children, href, queryParams, target, onClick, activeClass: activeClassName, ...props } = allProps;
+  let {
+    children,
+    href,
+    queryParams,
+    target,
+    onClick,
+    activeClassName = allProps.activeClass,
+    ...props
+  } = allProps;
 
   if (queryParams && Object.keys(queryParams).length) {
     const query = UrlUtils.buildQuery(queryParams);
@@ -62,5 +70,6 @@ export interface LinkProps extends Omit<AnchorHTMLAttributes, 'onClick'> {
   queryParams?: QueryParams;
   target?: string;
   activeClass?: string;
+  activeClassName?: string;
   onClick?: (event: TargetedMouseEvent<HTMLAnchorElement>) => any | Promise<any>;
 }

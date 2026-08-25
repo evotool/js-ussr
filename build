@@ -2,6 +2,8 @@
 
 set -e
 
+node tools/sync-version.js
+
 tsc -p core/tsconfig.json
 tsc -p cli/tsconfig.json
 
