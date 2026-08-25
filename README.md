@@ -20,36 +20,6 @@ Because reasons.
   with server restart.
 - Project generator: `ussr new <name>`.
 
-## Packages
-
-| package | installed as | contents |
-| --- | --- | --- |
-| `@evojs/ussr` | dependency | runtime: rendering, router, DI, components, hooks, `*.scss` typings |
-| `@evojs/ussr-cli` | dev dependency | the `ussr` command: webpack build, watch mode, project generator |
-
-Both packages are released together and share a version.
-
-The repository is an npm workspace with one directory per package:
-
-```
-core/                 @evojs/ussr
-  package.json
-  scss.d.ts
-  src/                rendering, router, DI, components, hooks
-  tsconfig.json       build config, emits core/dist/
-cli/                  @evojs/ussr-cli
-  package.json
-  src/                ussr command, webpack config, project generator
-  tsconfig.json       build config, emits cli/dist/
-build                 builds both packages
-tools/postbuild.js    writes the published manifests into <package>/dist/
-package.json          private workspace root: lint, test, build, release
-```
-
-`npm install` at the root installs both packages, `npm run build` builds both, `npm test` and
-`npm run lint` cover both. Each package can also be built on its own with `npm run build -w core`
-or `npm run build -w cli`.
-
 ## Getting started
 
 ### New project
