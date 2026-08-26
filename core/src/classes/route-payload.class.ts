@@ -17,6 +17,7 @@ export class RoutePayload<TValue extends { [key: string]: any } = { [key: string
         message: this.error.message,
         statusCode: this.error.statusCode,
         details: this.error.details,
+        stack: this.error.stack,
       },
     };
   }

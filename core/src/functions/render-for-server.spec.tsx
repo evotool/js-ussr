@@ -201,6 +201,7 @@ describe('renderForServer', () => {
       expect(html).toContain('404 Not Found');
       expect(html).toContain('Route not found');
       expect(html).toContain('<script type="application/json" id="__USSR_DATA__">[]</script>');
+      expect(html).toContain('<script defer src="/app.js?v=0"></script>');
       expect(harness.res.statusCode).toBe(404);
     });
   });
@@ -222,6 +223,7 @@ describe('renderForServer', () => {
 
       expect(html).toContain('500 Internal Server Error');
       expect(html).toContain('boom');
+      expect(html).toContain('<script defer src="/app.js?v=0"></script>');
       expect(harness.res.statusCode).toBe(500);
     });
 
@@ -261,6 +263,11 @@ describe('renderForServer', () => {
 
       expect(html).toContain('500 Internal Server Error');
       expect(html).toContain('render boom');
+      expect(html).toContain('<script defer src="/vendor.js?v=0"></script>');
+      expect(html).toContain('<script defer src="/app.js?v=0"></script>');
+      expect(html).toContain(
+        '<script type="application/json" id="__USSR_DATA__">[{"error":{"message":"render boom","statusCode":500,"details":{},"stack":"Error: render boom',
+      );
       expect(harness.res.statusCode).toBe(500);
     });
   });

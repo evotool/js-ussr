@@ -7,9 +7,15 @@ import { type FunctionComponent } from 'preact';
 import { Router } from './router.class';
 import { RouterOutlet } from '../components/router-outlet.component';
 import { createContainer } from '../functions/create-container.function';
+import { renderForBrowser } from '../functions/render-for-browser.function';
 import { renderForServer } from '../functions/render-for-server.function';
 import { useInjection } from '../hooks/use-injection.hook';
 import { type LazyRouteLoader, type Route } from '../types';
+
+jest.mock('preact', () => ({
+  ...jest.requireActual<typeof import('preact')>('preact'),
+  hydrate: jest.fn(),
+}));
 
 const LazyPage: FunctionComponent = () => {
   const greeting = useInjection<string>('lazy_greeting');
@@ -151,6 +157,11 @@ describe('lazy routes', () => {
 
       expect(res.statusCode).toBe(500);
       expect(html).toContain('lazy boom');
+      expect(html).toContain('<script defer src="/app.js?v=0"></script>');
+
+      expect(html).toContain(
+        '<script type="application/json" id="__USSR_DATA__">[{"error":{"message":"lazy boom","statusCode":500,"details":{},"stack":"Error: lazy boom',
+      );
     });
   });
 
@@ -212,6 +223,7 @@ describe('lazy routes', () => {
       delete (global as { addEventListener?: unknown }).addEventListener;
       delete (global as { dispatchEvent?: unknown }).dispatchEvent;
       delete (global as { CustomEvent?: unknown }).CustomEvent;
+      delete (global as { document?: unknown }).document;
     });
 
     function setupBrowserStubs(): void {
@@ -303,6 +315,36 @@ describe('lazy routes', () => {
       await router.navigate('/lazy');
 
       expect(lazySpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('skips lazy route resolution when a payload contains an SSR error', async () => {
+      setupBrowserStubs();
+
+      (global as { document?: unknown }).document = {
+        getElementById: (id: string) =>
+          id === '__USSR_DATA__'
+            ? {
+              textContent:
+                  '[{"error":{"message":"lazy boom","statusCode":500,"details":{},"stack":"Error: lazy boom"}}]',
+            }
+            : null,
+      };
+
+      const lazySpy = jest.fn();
+      const container = createContainer(
+        [
+          {
+            path: '/home',
+            component: () => null,
+          },
+          createLazyRoute(lazySpy),
+        ],
+        [],
+      );
+
+      await renderForBrowser(container, {});
+
+      expect(lazySpy).not.toHaveBeenCalled();
     });
   });
 });

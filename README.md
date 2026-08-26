@@ -442,6 +442,14 @@ throw new RedirectException('/auth/login', 302);
   `statusCode` is applied to the response.
 - A `RedirectException` (or `router.navigate` on the server) makes `renderForServer` return an empty
   buffer with `Location` and the redirect status already set on the response.
+
+When a page fails on the server (for example a resolver or a component throws), `renderForServer`
+still emits the full document with the client bundles, but serializes the error into the
+`__USSR_DATA__` payload instead of the resolved data. The client reads the same payloads, so
+`renderForBrowser` renders the same error page instead of re-running the failed route (it also skips
+lazy route resolution). The error's `message`, `statusCode`, `details` and `stack` survive the
+round-trip, which keeps hydration consistent.
+
 - The built-in `ErrorPage` can be replaced with the `errorPage` option of `renderForServer` /
   `renderForBrowser`. A custom one receives `{ error }` and may set the status itself:
 

@@ -33,7 +33,7 @@ export const ErrorPage: FunctionComponent<RouteErrorProps> = (props) => {
       <h1>
         {statusCode} {message}
       </h1>
-      <p style="white-space:pre;font-family:monospace">{error.message}</p>
+      <p style="white-space:pre;font-family:monospace">{error.stack}</p>
     </div>
   );
 };

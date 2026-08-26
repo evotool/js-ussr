@@ -10,12 +10,20 @@ export class HttpException extends Error {
   }
 
   static create(error: string | Error): HttpException {
-    return error instanceof HttpException
-      ? error
-      : new HttpException(
-        (error as Error).message || (error as string),
-        (error as HttpException).statusCode || 500,
-        (error as HttpException).details || (typeof error === 'string' ? undefined : error),
-      );
+    if (error instanceof HttpException) {
+      return error;
+    }
+
+    const exception = new HttpException(
+      (error as Error).message || (error as string),
+      (error as HttpException).statusCode || 500,
+      (error as HttpException).details || (typeof error === 'string' ? undefined : error),
+    );
+
+    if ((error as Error).stack) {
+      exception.stack = (error as Error).stack;
+    }
+
+    return exception;
   }
 }

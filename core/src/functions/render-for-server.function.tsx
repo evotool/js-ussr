@@ -8,7 +8,7 @@ import { UrlUtils } from './url-utils.namespace';
 import { Disposer } from '../classes/disposer.class';
 import { HeadManager } from '../classes/head-manager.class';
 import { RedirectException } from '../classes/redirect-exception.class';
-import { type RoutePayload } from '../classes/route-payload.class';
+import { RoutePayload } from '../classes/route-payload.class';
 import { Router } from '../classes/router.class';
 import { ErrorPage } from '../components/error-page.component';
 import { RouterOutlet } from '../components/router-outlet.component';
@@ -76,9 +76,12 @@ export async function renderForServer(
     if (error instanceof RedirectException) {
       redirectEx = error;
     } else {
+      router.state.payloads.length = 0;
+      router.state.payloads.push(RoutePayload.fail(error));
+
       body = renderToString(
         <ContainerContext.Provider value={container}>
-          <ErrorPageComponent error={error} />
+          <RouterOutlet errorPage={ErrorPageComponent} />
         </ContainerContext.Provider>,
       );
     }

@@ -10,7 +10,12 @@ export async function renderForBrowser(
   options: BrowserRenderOptions = {},
 ): Promise<void> {
   const router = container.get(Router);
-  await router.resolveLazyRoutes();
+
+  const hasError = router.state.payloads.some((payload) => payload.error);
+
+  if (!hasError) {
+    await router.resolveLazyRoutes();
+  }
 
   const { errorPage } = options;
 

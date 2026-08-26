@@ -7,7 +7,7 @@ import dotenv from 'dotenv';
 import MiniCssExtractPlugin from 'mini-css-extract-plugin';
 import crypto from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import NodemonPlugin from 'nodemon-webpack-plugin';
 import { Logger } from 'sass';
 import { TsconfigPathsPlugin } from 'tsconfig-paths-webpack-plugin';
@@ -38,6 +38,39 @@ const makeSingletonAlias = (pwd: string): { [name: string]: string } => {
     } catch {
       continue;
     }
+  }
+
+  return alias;
+};
+
+// Webpack resolves preact to different builds depending on how it is consumed:
+// app code `import`s preact (esm builds via the `import` condition), while the
+// cjs code of ussr, preact-render-to-string and preact/compat `require()`s it
+// (cjs builds via the `require` condition). Each build keeps its own `options`
+// registry, which breaks hooks during SSR: hooks register `options.__r` on the
+// esm build, but the server renderer reads `options.__r` from the cjs build, so
+// the hook state pointer (`currentComponent`) is never set and `useState` throws
+// "Cannot read properties of undefined (reading '__H')". Forcing every preact
+// entry point to the same esm build guarantees a single preact instance.
+const PREACT_ESM_BUILDS: { [request: string]: string } = {
+  'preact$': 'dist/preact.mjs',
+  'preact/hooks$': 'hooks/dist/hooks.mjs',
+  'preact/compat$': 'compat/dist/compat.mjs',
+  'preact/jsx-runtime$': 'jsx-runtime/dist/jsxRuntime.mjs',
+  'preact/jsx-dev-runtime$': 'jsx-runtime/dist/jsxRuntime.mjs',
+};
+
+const makePreactAlias = (pwd: string): { [name: string]: string } => {
+  const alias: { [name: string]: string } = {};
+
+  try {
+    const preactRoot = dirname(require.resolve('preact/package.json', { paths: [pwd] }));
+
+    for (const [request, build] of Object.entries(PREACT_ESM_BUILDS)) {
+      alias[request] = join(preactRoot, build);
+    }
+  } catch {
+    // preact is optional: projects without it keep the default resolution.
   }
 
   return alias;
@@ -81,6 +114,7 @@ export const makeConfig = (mode: string, pwd: string): Configuration[] => {
         'react': 'preact/compat',
         'react-dom': 'preact/compat',
         ...makeSingletonAlias(pwd),
+        ...makePreactAlias(pwd),
       },
     },
   };
