@@ -10,11 +10,14 @@ export function Injectable(options: InjectableOptions = {}): ClassDecorator {
 
   return applyDecorators(
     (target) =>
-      Reflector.set<ClassProvider>(INJECTABLE_MKEY, {
-        provide: target,
-        useClass: target,
-        scope,
-      })(target),
+      Reflector.set<ClassProvider>(
+        INJECTABLE_MKEY,
+        {
+          provide: target,
+          useClass: target,
+          scope,
+        },
+      )(target),
     injectable(),
   );
 }

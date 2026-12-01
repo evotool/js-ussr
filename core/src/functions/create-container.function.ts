@@ -21,20 +21,34 @@ export function createContainer(
     Disposer,
     HeadManager,
     Router,
-    { provide: Container, useValue: container },
-    { provide: ROUTES, useValue: routes },
-    { provide: REQUEST, useValue: serverOptions?.req },
-    { provide: RESPONSE, useValue: serverOptions?.res },
+    {
+      provide: Container,
+      useValue: container,
+    },
+    {
+      provide: ROUTES,
+      useValue: routes,
+    },
+    {
+      provide: REQUEST,
+      useValue: serverOptions?.req,
+    },
+    {
+      provide: RESPONSE,
+      useValue: serverOptions?.res,
+    },
   );
 
-  const allProviders: Provider[] = providers.concat(globalProviders).map((provider) =>
-    typeof provider === 'function'
-      ? Reflector.find<ClassProvider>(INJECTABLE_MKEY, provider) ||
+  const allProviders: Provider[] = providers.concat(globalProviders).map(
+    (provider) =>
+      typeof provider === 'function'
+        ? Reflector.find<ClassProvider>(INJECTABLE_MKEY, provider) ||
         ({
           provide: provider,
           useClass: provider,
         } as ClassProvider)
-      : provider);
+        : provider,
+  );
 
   bindProviders(container, allProviders);
 

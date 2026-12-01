@@ -537,22 +537,70 @@ export class CounterStore {
 `;
 
 export const PROJECT_FILES: ProjectFile[] = [
-  { path: 'package.json', content: PACKAGE_JSON_TEMPLATE },
-  { path: 'tsconfig.json', content: TSCONFIG_TEMPLATE },
-  { path: '.gitignore', content: GITIGNORE_TEMPLATE },
-  { path: '.env', content: ENV_TEMPLATE },
-  { path: 'README.md', content: README_TEMPLATE },
-  { path: 'public/favicon.svg', content: FAVICON_TEMPLATE },
-  { path: 'src/server.tsx', content: SERVER_TEMPLATE },
-  { path: 'src/browser.tsx', content: BROWSER_TEMPLATE },
-  { path: 'src/routes.ts', content: ROUTES_TEMPLATE },
-  { path: 'src/providers.ts', content: PROVIDERS_TEMPLATE },
-  { path: 'src/env.d.ts', content: ENV_DECLARATION_TEMPLATE },
-  { path: 'src/styles/main.scss', content: MAIN_SCSS_TEMPLATE },
-  { path: 'src/pages/home.page.tsx', content: HOME_PAGE_TEMPLATE },
-  { path: 'src/pages/home.page.scss', content: HOME_PAGE_SCSS_TEMPLATE },
-  { path: 'src/services/cookie.service.ts', content: COOKIE_SERVICE_TEMPLATE },
-  { path: 'src/stores/counter.store.ts', content: COUNTER_STORE_TEMPLATE },
+  {
+    path: 'package.json',
+    content: PACKAGE_JSON_TEMPLATE,
+  },
+  {
+    path: 'tsconfig.json',
+    content: TSCONFIG_TEMPLATE,
+  },
+  {
+    path: '.gitignore',
+    content: GITIGNORE_TEMPLATE,
+  },
+  {
+    path: '.env',
+    content: ENV_TEMPLATE,
+  },
+  {
+    path: 'README.md',
+    content: README_TEMPLATE,
+  },
+  {
+    path: 'public/favicon.svg',
+    content: FAVICON_TEMPLATE,
+  },
+  {
+    path: 'src/server.tsx',
+    content: SERVER_TEMPLATE,
+  },
+  {
+    path: 'src/browser.tsx',
+    content: BROWSER_TEMPLATE,
+  },
+  {
+    path: 'src/routes.ts',
+    content: ROUTES_TEMPLATE,
+  },
+  {
+    path: 'src/providers.ts',
+    content: PROVIDERS_TEMPLATE,
+  },
+  {
+    path: 'src/env.d.ts',
+    content: ENV_DECLARATION_TEMPLATE,
+  },
+  {
+    path: 'src/styles/main.scss',
+    content: MAIN_SCSS_TEMPLATE,
+  },
+  {
+    path: 'src/pages/home.page.tsx',
+    content: HOME_PAGE_TEMPLATE,
+  },
+  {
+    path: 'src/pages/home.page.scss',
+    content: HOME_PAGE_SCSS_TEMPLATE,
+  },
+  {
+    path: 'src/services/cookie.service.ts',
+    content: COOKIE_SERVICE_TEMPLATE,
+  },
+  {
+    path: 'src/stores/counter.store.ts',
+    content: COUNTER_STORE_TEMPLATE,
+  },
 ];
 
 export interface ProjectFile {

@@ -10,124 +10,193 @@ import {
   USSR_VERSION_PLACEHOLDER,
 } from './project.templates';
 
-describe('newProject', () => {
-  let root: string;
+describe(
+  'newProject',
+  () => {
+    let root: string;
 
-  beforeEach(() => {
-    root = mkdtempSync(join(tmpdir(), 'ussr-new-'));
-    jest.spyOn(process.stdout, 'write').mockImplementation(() => true);
-  });
+    beforeEach(
+      () => {
+        root = mkdtempSync(join(tmpdir(), 'ussr-new-'));
+        jest.spyOn(process.stdout, 'write').mockImplementation(() => true);
+      },
+    );
 
-  afterEach(() => {
-    jest.restoreAllMocks();
-    rmSync(root, { recursive: true, force: true });
-  });
+    afterEach(
+      () => {
+        jest.restoreAllMocks();
 
-  function readProjectFile(target: string, path: string): string {
-    return readFileSync(join(target, path), 'utf8');
-  }
+        rmSync(
+          root,
+          {
+            recursive: true,
+            force: true,
+          },
+        );
+      },
+    );
 
-  it('creates every project file', () => {
-    const target = join(root, 'demo-app');
-
-    newProject(target, {});
-
-    for (const file of PROJECT_FILES) {
-      expect(existsSync(join(target, file.path))).toBe(true);
+    function readProjectFile(target: string, path: string): string {
+      return readFileSync(join(target, path), 'utf8');
     }
-  });
 
-  it('replaces every placeholder', () => {
-    const target = join(root, 'demo-app');
+    it(
+      'creates every project file',
+      () => {
+        const target = join(root, 'demo-app');
 
-    newProject(target, {});
+        newProject(target, {});
 
-    for (const file of PROJECT_FILES) {
-      const content = readProjectFile(target, file.path);
+        for (const file of PROJECT_FILES) {
+          expect(existsSync(join(target, file.path))).toBe(true);
+        }
+      },
+    );
 
-      expect(content).not.toContain(PROJECT_NAME_PLACEHOLDER);
-      expect(content).not.toContain(USSR_VERSION_PLACEHOLDER);
-    }
-  });
+    it(
+      'replaces every placeholder',
+      () => {
+        const target = join(root, 'demo-app');
 
-  it('uses the directory name as a package name', () => {
-    const target = join(root, 'Demo App');
+        newProject(target, {});
 
-    newProject(target, {});
+        for (const file of PROJECT_FILES) {
+          const content = readProjectFile(target, file.path);
 
-    const packageJson = JSON.parse(readProjectFile(target, 'package.json')) as {
-      name: string;
-      dependencies: { [name: string]: string };
-      devDependencies: { [name: string]: string };
-    };
+          expect(content).not.toContain(PROJECT_NAME_PLACEHOLDER);
+          expect(content).not.toContain(USSR_VERSION_PLACEHOLDER);
+        }
+      },
+    );
 
-    expect(packageJson.name).toBe('demo-app');
-    expect(packageJson.dependencies['@evojs/ussr']).toMatch(/^(\^\d+\.\d+\.\d+|latest)$/);
-    expect(packageJson.devDependencies['@evojs/ussr-cli']).toMatch(/^(\^\d+\.\d+\.\d+|latest)$/);
-    expect(readProjectFile(target, '.env')).toContain('EVO_APP_NAME=demo-app');
-    expect(readProjectFile(target, 'src/pages/home.page.tsx')).toContain('<title>demo-app</title>');
-  });
+    it(
+      'uses the directory name as a package name',
+      () => {
+        const target = join(root, 'Demo App');
 
-  it('falls back to a default package name', () => {
-    const target = join(root, '.__.');
+        newProject(target, {});
 
-    newProject(target, {});
+        const packageJson = JSON.parse(readProjectFile(target, 'package.json')) as {
+          name: string;
+          dependencies: {
+            [name: string]: string;
+          };
+          devDependencies: {
+            [name: string]: string;
+          };
+        };
 
-    const packageJson = JSON.parse(readProjectFile(target, 'package.json')) as { name: string };
+        expect(packageJson.name).toBe('demo-app');
+        expect(packageJson.dependencies['@evojs/ussr']).toMatch(/^(\^\d+\.\d+\.\d+|latest)$/);
+        expect(packageJson.devDependencies['@evojs/ussr-cli']).toMatch(/^(\^\d+\.\d+\.\d+|latest)$/);
+        expect(readProjectFile(target, '.env')).toContain('EVO_APP_NAME=demo-app');
+        expect(readProjectFile(target, 'src/pages/home.page.tsx')).toContain('<title>demo-app</title>');
+      },
+    );
 
-    expect(packageJson.name).toBe('ussr-app');
-  });
+    it(
+      'falls back to a default package name',
+      () => {
+        const target = join(root, '.__.');
 
-  it('generates into the current directory for the dot name', () => {
-    const target = join(root, 'Dot Project');
+        newProject(target, {});
 
-    mkdirSync(target, { recursive: true });
-    jest.spyOn(process, 'cwd').mockReturnValue(target);
+        const packageJson = JSON.parse(readProjectFile(target, 'package.json')) as {
+          name: string;
+        };
 
-    newProject('.', {});
+        expect(packageJson.name).toBe('ussr-app');
+      },
+    );
 
-    const packageJson = JSON.parse(readProjectFile(target, 'package.json')) as { name: string };
+    it(
+      'generates into the current directory for the dot name',
+      () => {
+        const target = join(root, 'Dot Project');
 
-    expect(packageJson.name).toBe('dot-project');
-    expect(existsSync(join(target, 'src/server.tsx'))).toBe(true);
-  });
+        mkdirSync(
+          target,
+          {
+            recursive: true,
+          },
+        );
 
-  it('exits without writing files when the directory is not empty', () => {
-    const target = join(root, 'busy');
-    const exit = jest.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+        jest.spyOn(process, 'cwd').mockReturnValue(target);
 
-    mkdirSync(target, { recursive: true });
-    writeFileSync(join(target, 'keep.txt'), 'keep');
+        newProject('.', {});
 
-    newProject(target, {});
+        const packageJson = JSON.parse(readProjectFile(target, 'package.json')) as {
+          name: string;
+        };
 
-    expect(exit).toHaveBeenCalledWith(1);
-    expect(existsSync(join(target, 'package.json'))).toBe(false);
-  });
+        expect(packageJson.name).toBe('dot-project');
+        expect(existsSync(join(target, 'src/server.tsx'))).toBe(true);
+      },
+    );
 
-  it('writes into a non-empty directory with the force option', () => {
-    const target = join(root, 'busy');
-    const exit = jest.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+    it(
+      'exits without writing files when the directory is not empty',
+      () => {
+        const target = join(root, 'busy');
+        const exit = jest.spyOn(process, 'exit').mockImplementation(() => undefined as never);
 
-    mkdirSync(target, { recursive: true });
-    writeFileSync(join(target, 'keep.txt'), 'keep');
+        mkdirSync(
+          target,
+          {
+            recursive: true,
+          },
+        );
 
-    newProject(target, { force: true });
+        writeFileSync(join(target, 'keep.txt'), 'keep');
 
-    expect(exit).not.toHaveBeenCalled();
-    expect(existsSync(join(target, 'package.json'))).toBe(true);
-    expect(readProjectFile(target, 'keep.txt')).toBe('keep');
-  });
+        newProject(target, {});
 
-  it('exits when the target is not a directory', () => {
-    const target = join(root, 'file.txt');
-    const exit = jest.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+        expect(exit).toHaveBeenCalledWith(1);
+        expect(existsSync(join(target, 'package.json'))).toBe(false);
+      },
+    );
 
-    writeFileSync(target, 'content');
+    it(
+      'writes into a non-empty directory with the force option',
+      () => {
+        const target = join(root, 'busy');
+        const exit = jest.spyOn(process, 'exit').mockImplementation(() => undefined as never);
 
-    newProject(target, {});
+        mkdirSync(
+          target,
+          {
+            recursive: true,
+          },
+        );
 
-    expect(exit).toHaveBeenCalledWith(1);
-    expect(readFileSync(target, 'utf8')).toBe('content');
-  });
-});
+        writeFileSync(join(target, 'keep.txt'), 'keep');
+
+        newProject(
+          target,
+          {
+            force: true,
+          },
+        );
+
+        expect(exit).not.toHaveBeenCalled();
+        expect(existsSync(join(target, 'package.json'))).toBe(true);
+        expect(readProjectFile(target, 'keep.txt')).toBe('keep');
+      },
+    );
+
+    it(
+      'exits when the target is not a directory',
+      () => {
+        const target = join(root, 'file.txt');
+        const exit = jest.spyOn(process, 'exit').mockImplementation(() => undefined as never);
+
+        writeFileSync(target, 'content');
+
+        newProject(target, {});
+
+        expect(exit).toHaveBeenCalledWith(1);
+        expect(readFileSync(target, 'utf8')).toBe('content');
+      },
+    );
+  },
+);

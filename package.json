@@ -1,6 +1,6 @@
 {
   "name": "@evojs/ussr-workspace",
-  "version": "0.5.5",
+  "version": "0.6.0",
   "description": "Monorepo for @evojs/ussr and @evojs/ussr-cli",
   "license": "MIT",
   "private": true,
@@ -17,17 +17,17 @@
     "lint": "tsc --noemit && eslint '**/*.{ts,tsx}' --fix --max-warnings=0"
   },
   "devDependencies": {
-    "@evojs/eslint-plugin": "^8.1.0",
-    "@jest/globals": "^30.4.1",
-    "@types/node": "^24.13.3",
-    "@types/nodemon": "^3.1.1",
-    "@typescript-eslint/eslint-plugin": "~8.68.0",
-    "@typescript-eslint/parser": "~8.68.0",
-    "eslint": "^9.39.5",
-    "eslint-plugin-react": "^7.37.5",
-    "eslint-plugin-react-hooks": "^7.1.1",
-    "jest": "^30.4.2",
-    "ts-jest": "^29.4.12",
+    "@evojs/eslint-plugin": "~9.0.0",
+    "@jest/globals": "~30.5.2",
+    "@types/node": "~26.6.11",
+    "@types/nodemon": "~3.1.1",
+    "@typescript-eslint/eslint-plugin": "~8.74.0",
+    "@typescript-eslint/parser": "~8.74.0",
+    "eslint": "~9.39.5",
+    "eslint-plugin-react": "~7.37.5",
+    "eslint-plugin-react-hooks": "~7.1.1",
+    "jest": "~30.5.2",
+    "ts-jest": "~29.4.15",
     "typescript": "~6.0.3"
   },
   "engines": {

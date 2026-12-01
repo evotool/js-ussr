@@ -17,23 +17,32 @@ program
   .option('--port <number>', 'Port', '3000')
   .option('--mode <string>', 'Env mode', process.env.NODE_ENV || 'development')
   .option('--cwd <string>', 'A directory to use instead of $PWD.', process.cwd())
-  .action((options) => {
-    const { watch, mode = 'development', cwd } = options;
+  .action(
+    (options) => {
+      const { watch, mode = 'development', cwd } = options;
 
-    runWebpack(watch, mode, cwd);
-  })
-  .on('error', (err) => {
-    console.error(err);
-    process.exit(1);
-  })
+      runWebpack(watch, mode, cwd);
+    },
+  )
+  .on(
+    'error',
+    (err) => {
+      console.error(err);
+      process.exit(1);
+    },
+  )
   .version(packageJson.version);
 
 program
   .command('new <name>')
   .description('Create an empty USSR project')
   .option('--force', 'Overwrite files in a non-empty directory', false)
-  .action((name: string, options: { force: boolean }) => {
-    newProject(name, options);
-  });
+  .action(
+    (name: string, options: {
+      force: boolean;
+    }) => {
+      newProject(name, options);
+    },
+  );
 
 program.parse(process.argv);

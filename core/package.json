@@ -1,6 +1,6 @@
 {
   "name": "@evojs/ussr",
-  "version": "0.5.5",
+  "version": "0.6.0",
   "description": "Universal Server-Side Renderer",
   "license": "MIT",
   "main": "dist/index.js",
@@ -9,12 +9,12 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "inversify": "^8.2.3",
-    "mobx": "^7.0.3",
-    "mobx-react": "^10.0.2",
-    "preact": "^10.29.8",
-    "preact-render-to-string": "^6.7.0",
-    "reflect-metadata": "^0.2.2"
+    "inversify": "~8.3.0",
+    "mobx": "~7.1.8",
+    "mobx-react": "~10.0.4",
+    "preact": "~11.2.0",
+    "preact-render-to-string": "~6.8.3",
+    "reflect-metadata": "~0.2.2"
   },
   "engines": {
     "node": ">=18.0.0"

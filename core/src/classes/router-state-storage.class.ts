@@ -1,7 +1,10 @@
 import { type RouterState } from './router-state.class';
 
 export class RouterStateStorage {
-  private readonly _states: { [key: string]: RouterState } = {};
+  private readonly _states: {
+    [key: string]: RouterState;
+  } = {};
+
   private _stateCount = 0;
   private readonly _maxStateCount = global.window ? history.length : 1;
 

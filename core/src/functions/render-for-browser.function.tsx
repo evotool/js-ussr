@@ -28,5 +28,9 @@ export async function renderForBrowser(
 }
 
 export interface BrowserRenderOptions {
-  errorPage?: ComponentType<{ error: Error }>;
+  errorPage?: ComponentType<
+    {
+      error: Error;
+    }
+  >;
 }

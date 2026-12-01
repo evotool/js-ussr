@@ -27,54 +27,64 @@ export function runWebpack(watch: boolean, mode: string, cwd: string): void {
       },
     );
 
-    onExit(async (signal) => {
-      log('Stop watching', signal);
+    onExit(
+      async (signal) => {
+        log('Stop watching', signal);
 
-      try {
-        if (watching) {
-          await new Promise<void>((resolve, reject) =>
-            watching.close((err) => err ? reject(err) : resolve()));
+        try {
+          if (watching) {
+            await new Promise<void>(
+              (resolve, reject) =>
+                watching.close((err) => err ? reject(err) : resolve()),
+            );
+          }
+
+          log('Watching successfully closed');
+        } catch (err) {
+          log('Watching error:', err);
         }
 
-        log('Watching successfully closed');
-      } catch (err) {
-        log('Watching error:', err);
-      }
-
-      process.exit();
-    });
+        process.exit();
+      },
+    );
 
     return;
   }
 
   log(`Start building in ${mode} mode`);
 
-  compiler.run((err: SomeError | null | undefined, stats: MultiStats | undefined) => {
-    if (err) {
-      log(err.stack || err);
+  compiler.run(
+    (err: SomeError | null | undefined, stats: MultiStats | undefined) => {
+      if (err) {
+        log(err.stack || err);
 
-      if (err.details) {
-        log(err.details);
+        if (err.details) {
+          log(err.details);
+        }
+
+        return;
       }
 
-      return;
-    }
+      log(stats!.toString(WEBPACK_STATS));
+    },
+  );
 
-    log(stats!.toString(WEBPACK_STATS));
-  });
+  onExit(
+    async (signals) => {
+      log('Stop compiler', signals);
 
-  onExit(async (signals) => {
-    log('Stop compiler', signals);
+      try {
+        await new Promise<void>(
+          (resolve, reject) =>
+            compiler.close((err) => err ? reject(err) : resolve()),
+        );
 
-    try {
-      await new Promise<void>((resolve, reject) =>
-        compiler.close((err) => err ? reject(err) : resolve()));
+        log('Compiler successfully closed');
+      } catch (err) {
+        log('Compiler error:', err);
+      }
 
-      log('Compiler successfully closed');
-    } catch (err) {
-      log('Compiler error:', err);
-    }
-
-    process.exit();
-  });
+      process.exit();
+    },
+  );
 }

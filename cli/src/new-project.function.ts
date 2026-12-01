@@ -41,7 +41,10 @@ function makePackageName(value: string): string {
 function readUssrVersion(): string {
   try {
     const packageJsonPath = join(__dirname, 'package.json');
-    const { version } = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as { version?: string };
+
+    const { version } = JSON.parse(readFileSync(packageJsonPath, 'utf8')) as {
+      version?: string;
+    };
 
     return version ? `^${version}` : FALLBACK_USSR_VERSION;
   } catch {
@@ -79,12 +82,19 @@ export function newProject(name: string, options: NewProjectOptions = {}): void 
 
   for (const file of PROJECT_FILES) {
     const filePath = join(target, file.path);
+
     const content = file.content
       .replaceAll(PROJECT_NAME_PLACEHOLDER, projectName)
       .replaceAll(USSR_CLI_VERSION_PLACEHOLDER, ussrVersion)
       .replaceAll(USSR_VERSION_PLACEHOLDER, ussrVersion);
 
-    mkdirSync(dirname(filePath), { recursive: true });
+    mkdirSync(
+      dirname(filePath),
+      {
+        recursive: true,
+      },
+    );
+
     writeFileSync(filePath, content);
 
     log(`Created ${file.path}`);

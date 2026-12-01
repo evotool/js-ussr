@@ -5,6 +5,7 @@ type Target = object;
 export namespace Reflector {
   export function find<T>(key: string, target: Target): T | undefined;
   export function find<T>(key: string, target: Target, propertyKey: PropertyKey): T | undefined;
+
   export function find<T>(key: string, target: Target, propertyKey?: PropertyKey): T | undefined {
     return propertyKey === undefined
       ? (Reflect.getOwnMetadata(key, target) as T | undefined)
@@ -13,6 +14,7 @@ export namespace Reflector {
 
   export function get<T>(key: string, target: Target): T;
   export function get<T>(key: string, target: Target, propertyKey: PropertyKey): T;
+
   export function get<T>(key: string, target: Target, propertyKey?: PropertyKey): T {
     const metadata = find<T>(key, target, propertyKey!);
 

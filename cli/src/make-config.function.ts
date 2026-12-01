@@ -27,14 +27,21 @@ export const WEBPACK_STATS = {
 
 const SINGLETON_MODULES = ['mobx', 'mobx-react', 'mobx-react-lite'];
 
-const makeSingletonAlias = (pwd: string): { [name: string]: string } => {
-  const alias: { [name: string]: string } = {};
+const makeSingletonAlias = (pwd: string): {
+  [name: string]: string;
+} => {
+  const alias: {
+    [name: string]: string;
+  } = {};
 
   for (const name of SINGLETON_MODULES) {
     try {
-      alias[`${name}$`] = require.resolve(name, {
-        paths: [pwd],
-      });
+      alias[`${name}$`] = require.resolve(
+        name,
+        {
+          paths: [pwd],
+        },
+      );
     } catch {
       continue;
     }
@@ -52,7 +59,9 @@ const makeSingletonAlias = (pwd: string): { [name: string]: string } => {
 // the hook state pointer (`currentComponent`) is never set and `useState` throws
 // "Cannot read properties of undefined (reading '__H')". Forcing every preact
 // entry point to the same esm build guarantees a single preact instance.
-const PREACT_ESM_BUILDS: { [request: string]: string } = {
+const PREACT_ESM_BUILDS: {
+  [request: string]: string;
+} = {
   'preact$': 'dist/preact.mjs',
   'preact/hooks$': 'hooks/dist/hooks.mjs',
   'preact/compat$': 'compat/dist/compat.mjs',
@@ -60,11 +69,22 @@ const PREACT_ESM_BUILDS: { [request: string]: string } = {
   'preact/jsx-dev-runtime$': 'jsx-runtime/dist/jsxRuntime.mjs',
 };
 
-const makePreactAlias = (pwd: string): { [name: string]: string } => {
-  const alias: { [name: string]: string } = {};
+const makePreactAlias = (pwd: string): {
+  [name: string]: string;
+} => {
+  const alias: {
+    [name: string]: string;
+  } = {};
 
   try {
-    const preactRoot = dirname(require.resolve('preact/package.json', { paths: [pwd] }));
+    const preactRoot = dirname(
+      require.resolve(
+        'preact/package.json',
+        {
+          paths: [pwd],
+        },
+      ),
+    );
 
     for (const [request, build] of Object.entries(PREACT_ESM_BUILDS)) {
       alias[request] = join(preactRoot, build);
@@ -81,18 +101,22 @@ export const makeConfig = (mode: string, pwd: string): Configuration[] => {
   const cwd = (path?: string): string => path ? join(pwd, path) : pwd;
   const tsconfigPath = cwd('tsconfig.json');
 
-  dotenv.config({
-    path: cwd('.env'),
-    override: true,
-  });
+  dotenv.config(
+    {
+      path: cwd('.env'),
+      override: true,
+    },
+  );
 
   const dotenvFile = cwd(`.env.${mode}`);
 
   if (existsSync(dotenvFile)) {
-    dotenv.config({
-      path: dotenvFile,
-      override: true,
-    });
+    dotenv.config(
+      {
+        path: dotenvFile,
+        override: true,
+      },
+    );
   }
 
   const commonConfig: Configuration = {
@@ -106,9 +130,11 @@ export const makeConfig = (mode: string, pwd: string): Configuration[] => {
     resolve: {
       extensions: ['.ts', '.tsx', '.js', '.jsx'],
       plugins: [
-        new TsconfigPathsPlugin({
-          configFile: tsconfigPath,
-        }),
+        new TsconfigPathsPlugin(
+          {
+            configFile: tsconfigPath,
+          },
+        ),
       ],
       alias: {
         'react': 'preact/compat',
@@ -139,24 +165,31 @@ export const makeConfig = (mode: string, pwd: string): Configuration[] => {
     new DefinePlugin(
       Object.entries(process.env)
         .filter(([k]) => k.startsWith('EVO_'))
-        .reduce((o, [k, v]) => {
-          o[`import.meta.env.${k}`] = `"${v}"`;
+        .reduce(
+          (o, [k, v]) => {
+            o[`import.meta.env.${k}`] = `"${v}"`;
 
-          return o;
-        }, {}),
+            return o;
+          },
+          {},
+        ),
     ),
-    new MiniCssExtractPlugin({
-      filename: '[name].css',
-    }),
+    new MiniCssExtractPlugin(
+      {
+        filename: '[name].css',
+      },
+    ),
     isProd
       ? null
-      : new SourceMapDevToolPlugin({
-        filename: '[name][ext].map',
-        exclude: ['vendor.js'],
-        sourceRoot: '../',
-        moduleFilenameTemplate: '[resource-path]',
-        fallbackModuleFilenameTemplate: '[resource-path]',
-      }),
+      : new SourceMapDevToolPlugin(
+        {
+          filename: '[name][ext].map',
+          exclude: ['vendor.js'],
+          sourceRoot: '../',
+          moduleFilenameTemplate: '[resource-path]',
+          fallbackModuleFilenameTemplate: '[resource-path]',
+        },
+      ),
   ].filter(Boolean);
 
   function hashBase64(data: string): string {
@@ -236,10 +269,12 @@ export const makeConfig = (mode: string, pwd: string): Configuration[] => {
       },
       plugins: [
         ...commonPlugins,
-        new NodemonPlugin({
-          script: cwd('dist/main.js'),
-          watch: [cwd('dist/')],
-        }),
+        new NodemonPlugin(
+          {
+            script: cwd('dist/main.js'),
+            watch: [cwd('dist/')],
+          },
+        ),
       ],
       module: {
         rules: [
@@ -250,7 +285,10 @@ export const makeConfig = (mode: string, pwd: string): Configuration[] => {
             use: [
               {
                 loader: MiniCssExtractPlugin.loader,
-                options: { emit: false, esModule: false },
+                options: {
+                  emit: false,
+                  esModule: false,
+                },
               },
               {
                 loader: 'css-loader',
@@ -296,21 +334,25 @@ export const makeConfig = (mode: string, pwd: string): Configuration[] => {
       },
       plugins: [
         ...commonPlugins,
-        new CopyPlugin({
-          patterns: [
-            {
-              from: cwd('public/'),
-              to: cwd('dist/public/'),
+        new CopyPlugin(
+          {
+            patterns: [
+              {
+                from: cwd('public/'),
+                to: cwd('dist/public/'),
+              },
+            ],
+            options: {
+              concurrency: 100,
             },
-          ],
-          options: {
-            concurrency: 100,
           },
-        }),
-        new CleanWebpackPlugin({
-          protectWebpackAssets: false,
-          cleanAfterEveryBuildPatterns: [cwd('dist/**/*.LICENSE.txt')],
-        }),
+        ),
+        new CleanWebpackPlugin(
+          {
+            protectWebpackAssets: false,
+            cleanAfterEveryBuildPatterns: [cwd('dist/**/*.LICENSE.txt')],
+          },
+        ),
       ],
       module: {
         rules: [
@@ -321,13 +363,17 @@ export const makeConfig = (mode: string, pwd: string): Configuration[] => {
             use: [
               {
                 loader: MiniCssExtractPlugin.loader,
-                options: { esModule: false },
+                options: {
+                  esModule: false,
+                },
               },
               {
                 loader: 'css-loader',
                 options: {
                   modules: cssLoaderModules,
-                  url: { filter: (url) => !url.startsWith('/') },
+                  url: {
+                    filter: (url) => !url.startsWith('/'),
+                  },
                 },
               },
               postcssLoader,

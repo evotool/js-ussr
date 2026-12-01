@@ -1,6 +1,6 @@
 {
   "name": "@evojs/ussr-cli",
-  "version": "0.5.5",
+  "version": "0.6.0",
   "description": "Build tooling and project generator for @evojs/ussr",
   "license": "MIT",
   "bin": {
@@ -10,23 +10,23 @@
     "build": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "autoprefixer": "^10.5.4",
-    "browserslist": "^4.28.8",
-    "clean-webpack-plugin": "^4.0.0",
-    "commander": "^15.0.0",
-    "copy-webpack-plugin": "^14.0.0",
-    "css-loader": "^7.1.4",
-    "css-minimizer-webpack-plugin": "^8.0.0",
-    "dotenv": "^17.4.2",
-    "mini-css-extract-plugin": "^2.10.2",
-    "nodemon-webpack-plugin": "^4.8.2",
-    "postcss": "^8.5.26",
-    "postcss-loader": "^8.2.1",
-    "sass": "~1.103.1",
-    "sass-loader": "~17.0.0",
-    "ts-loader": "^9.6.2",
-    "tsconfig-paths-webpack-plugin": "^4.2.0",
-    "webpack": "^5.109.2"
+    "autoprefixer": "~10.7.1",
+    "browserslist": "~4.29.6",
+    "clean-webpack-plugin": "~4.0.0",
+    "commander": "~15.1.0",
+    "copy-webpack-plugin": "~14.0.0",
+    "css-loader": "~7.1.5",
+    "css-minimizer-webpack-plugin": "~8.0.0",
+    "dotenv": "~18.0.10",
+    "mini-css-extract-plugin": "~2.10.2",
+    "nodemon-webpack-plugin": "~4.8.2",
+    "postcss": "~8.5.34",
+    "postcss-loader": "~8.2.2",
+    "sass": "~1.108.2",
+    "sass-loader": "~17.1.1",
+    "ts-loader": "~9.6.2",
+    "tsconfig-paths-webpack-plugin": "~4.2.0",
+    "webpack": "~5.113.0"
   },
   "peerDependencies": {
     "typescript": "~6.0.3"

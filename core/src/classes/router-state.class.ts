@@ -19,11 +19,13 @@ export class RouterState {
 
   async resolvePayloads(container: Container): Promise<RoutePayload[]> {
     const payloads = await Promise.all(
-      this.matchedRoutes.map((route) =>
-        Promise.resolve(route.resolve?.call(this, container) || {}).then(
-          (value) => RoutePayload.success(value),
-          (err) => RoutePayload.fail(err),
-        )),
+      this.matchedRoutes.map(
+        (route) =>
+          Promise.resolve(route.resolve?.call(this, container) || {}).then(
+            (value) => RoutePayload.success(value),
+            (err) => RoutePayload.fail(err),
+          ),
+      ),
     );
 
     this.payloads.length = 0;
@@ -47,16 +49,18 @@ export class RouterState {
     do {
       let fullRoutePath = '/';
 
-      route = routes.find((route) => {
-        fullRoutePath = UrlUtils.joinPath(path, route.path);
+      route = routes.find(
+        (route) => {
+          fullRoutePath = UrlUtils.joinPath(path, route.path);
 
-        const fullMatch = !route.children;
-        const match = UrlUtils.paramify(fullRoutePath, fullMatch);
+          const fullMatch = !route.children;
+          const match = UrlUtils.paramify(fullRoutePath, fullMatch);
 
-        params = match(urlPath);
+          params = match(urlPath);
 
-        return params;
-      });
+          return params;
+        },
+      );
 
       if (!route) {
         notFound = true;

@@ -41,10 +41,12 @@ export namespace UrlUtils {
     }
 
     return queryParamsEntries
-      .flatMap(([key, value]) =>
-        Array.isArray(value)
-          ? value.map((value) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
-          : `${encodeURIComponent(key)}=${encodeURIComponent(value!)}`)
+      .flatMap(
+        ([key, value]) =>
+          Array.isArray(value)
+            ? value.map((value) => `${encodeURIComponent(key)}=${encodeURIComponent(value)}`)
+            : `${encodeURIComponent(key)}=${encodeURIComponent(value!)}`,
+      )
       .join('&');
   }
 

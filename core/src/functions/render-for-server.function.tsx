@@ -20,7 +20,11 @@ enableStaticRendering(true);
 const renderHtml = (
   head: string,
   root: string,
-  routePayloads: RoutePayload<{ [key: string]: any }>[],
+  routePayloads: RoutePayload<
+    {
+      [key: string]: any;
+    }
+  >[],
   lang: string = 'en',
   version: string = '0',
 ): string =>
@@ -114,7 +118,11 @@ export async function renderForServer(
 }
 
 export interface ServerRenderOptions {
-  errorPage?: ComponentType<{ error: Error }>;
+  errorPage?: ComponentType<
+    {
+      error: Error;
+    }
+  >;
 
   /**
    * @default 'en'

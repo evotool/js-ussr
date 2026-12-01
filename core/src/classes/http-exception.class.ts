@@ -2,7 +2,9 @@ export class HttpException extends Error {
   constructor(
     readonly message: string,
     readonly statusCode: number = 500,
-    readonly details: { [key: string]: any } = {},
+    readonly details: {
+      [key: string]: any;
+    } = {},
   ) {
     super(message);
     this.name = 'HttpException';

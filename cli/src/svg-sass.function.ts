@@ -24,7 +24,7 @@ export function svgSass(pwd: string): {
 } {
   return {
     'svg($filename, $mapping: ())'(args: Value[]): Value {
-      const [sassFilename, sassMap] = args as [sassFilename: SassString, sassMap: SassMap];
+      const [sassFilename, sassMapping] = args as [sassFilename: SassString, sassMapping: SassMap];
 
       const filename = sassFilename.text;
       const filepath = join(pwd, filename);
@@ -33,13 +33,16 @@ export function svgSass(pwd: string): {
 
       svg = encodeSvg(svg);
 
-      if (!(sassMap instanceof SassMap)) {
-        return new SassString(`url("data:image/svg+xml,${svg}")`, {
-          quotes: false,
-        });
+      if (!(sassMapping instanceof SassMap)) {
+        return new SassString(
+          `url("data:image/svg+xml,${svg}")`,
+          {
+            quotes: false,
+          },
+        );
       }
 
-      const contents = sassMap.contents as Immutable.OrderedMap<SassString, SassString>;
+      const contents = sassMapping.contents as Immutable.OrderedMap<SassString, SassString>;
 
       for (const [sassKey, sassValue] of contents) {
         if (!(sassValue instanceof SassString)) {

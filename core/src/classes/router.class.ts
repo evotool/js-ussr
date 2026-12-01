@@ -38,11 +38,13 @@ export class Router {
 
     const uri = this.isBrowser ? this._getLocationUri(location) : this._req!.url!;
 
-    makeObservable(this, {
-      state: observable,
-      // @ts-ignore
-      _setState: action,
-    });
+    makeObservable<Router, '_setState'>(
+      this,
+      {
+        state: observable,
+        _setState: action,
+      },
+    );
 
     this._setState(RouterState.fromUri(uri, this._routes));
 
@@ -55,22 +57,28 @@ export class Router {
 
     this._setPayloadsForBrowser(routePayloads);
 
-    addEventListener('popstate', () => {
-      const uri = this._getLocationUri(location);
-      const state = this._stateStorage.get(uri);
+    addEventListener(
+      'popstate',
+      () => {
+        const uri = this._getLocationUri(location);
+        const state = this._stateStorage.get(uri);
 
-      if (!state) {
-        window.location.assign(uri);
+        if (!state) {
+          window.location.assign(uri);
 
-        return;
-      }
+          return;
+        }
 
-      this._setState(state);
-      this._dispatchEvent(RouterEventTypes.NAVIGATION_END, state);
-    });
+        this._setState(state);
+        this._dispatchEvent(RouterEventTypes.NAVIGATION_END, state);
+      },
+    );
 
-    addEventListener('routechange', (event) =>
-      this.events.emit('event', event as CustomEvent<RouterEventPayload>));
+    addEventListener(
+      'routechange',
+      (event) =>
+        this.events.emit('event', event as CustomEvent<RouterEventPayload>),
+    );
   }
 
   async navigate(url: string, queryParams: QueryParams = {}): Promise<void> {
@@ -111,9 +119,11 @@ export class Router {
     }
 
     await Promise.all(
-      lazyRoutes.map(async (route) => {
-        route.component = await route.lazy!(this._container);
-      }),
+      lazyRoutes.map(
+        async (route) => {
+          route.component = await route.lazy!(this._container);
+        },
+      ),
     );
   }
 
@@ -129,12 +139,15 @@ export class Router {
 
   private _dispatchEvent(type: RouterEventTypes, state: RouterState): void {
     dispatchEvent(
-      new CustomEvent<RouterEventPayload>('routechange', {
-        detail: {
-          type,
-          state,
+      new CustomEvent<RouterEventPayload>(
+        'routechange',
+        {
+          detail: {
+            type,
+            state,
+          },
         },
-      }),
+      ),
     );
   }
 
